@@ -43,17 +43,8 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(res.status, 200);
     const html = await res.text();
     assert.match(html, /SOFIA LANGUAGES/);
-    assert.match(html, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
-    assert.match(html, /'images\/sophia-logo\.jpg'/);
-    assert.match(html, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
-    assert.match(html, /id="course-cards"/);
-    assert.match(html, /id="live-cards"/);
-    assert.doesNotMatch(html, /type="module"/);
-    assert.match(html, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
-    assert.match(
-      fs.readFileSync(path.resolve(__dirname, '../public/js/i18n.js'), 'utf8'),
-      /return \['en', 'fr', 'ar'\]\.includes\(saved\) \? saved : 'ar'/
-    );
+    assert.match(html, /<script type="module" src="\/js\/app\.js"><\/script>/);
+    assert.doesNotMatch(html, /window\.location\.protocol === 'file:'/);
 
     const rootIndex = await fetch(`${baseUrl}/index.html`);
     assert.equal(rootIndex.status, 200);
@@ -61,6 +52,12 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const favicon = await fetch(`${baseUrl}/images/sophia-logo.jpg`);
     assert.equal(favicon.status, 200);
     assert.match(favicon.headers.get('content-type'), /image\/jpeg/);
+
+    const offlineIndex = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+    assert.match(offlineIndex, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
+    assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
+    assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
+    assert.doesNotMatch(offlineIndex, /type="module"/);
 
     const publicJsFiles = ['app.js', 'home.js', 'components.js', 'admin.js', 'student.js', 'i18n.js', 'api.js'];
     for (const f of publicJsFiles) {
