@@ -743,14 +743,16 @@ const TRANSLATIONS = {
   },
 };
 
+const LANGUAGE_PREFERENCE_KEY = 'sofia_ui_lang_v2';
+
 export function getLang() {
-  const saved = localStorage.getItem('sofia_ui_lang');
-  return ['en', 'fr', 'ar'].includes(saved) ? saved : 'en';
+  const saved = localStorage.getItem(LANGUAGE_PREFERENCE_KEY);
+  return ['en', 'fr', 'ar'].includes(saved) ? saved : 'ar';
 }
 
 export function setLang(lang) {
-  const valid = ['en', 'fr', 'ar'].includes(lang) ? lang : 'en';
-  localStorage.setItem('sofia_ui_lang', valid);
+  const valid = ['en', 'fr', 'ar'].includes(lang) ? lang : 'ar';
+  localStorage.setItem(LANGUAGE_PREFERENCE_KEY, valid);
   document.documentElement.lang = valid;
   document.documentElement.dir = valid === 'ar' ? 'rtl' : 'ltr';
 }

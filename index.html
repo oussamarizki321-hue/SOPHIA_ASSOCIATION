@@ -441,7 +441,8 @@
       { language: { en: 'German', fr: 'Allemand', ar: 'الألمانية' }, flag: '🇩🇪', title: { en: 'German A1 Q&A and Grammar Clinic', fr: 'Clinique Grammaire Allemand A1', ar: 'حصة مباشرة لقواعد الألمانية A1' }, description: { en: 'Solve your German grammar questions live and practice pronunciation.', fr: 'Résolvez vos questions de grammaire allemande en direct.', ar: 'أجب عن تساؤلاتك في قواعد الألمانية وتدرّب على النطق مباشرة.' }, instructor: 'Prof. Sofia', date: '2026-12-24T17:30', duration: 60, seats: 15, price: 80 }
     ];
 
-    let currentLanguage = 'en';
+    const savedLanguage = localStorage.getItem('sofia_ui_lang_v2');
+    let currentLanguage = ['ar', 'en', 'fr'].includes(savedLanguage) ? savedLanguage : 'ar';
     let selectedLanguage = '';
     const t = (key) => text[currentLanguage][key];
     const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -524,6 +525,7 @@
 
     function setLanguage(language) {
       currentLanguage = language;
+      localStorage.setItem('sofia_ui_lang_v2', language);
       document.documentElement.lang = language;
       document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
       const heroImage = language === 'ar' ? 'hero-banner-ar.jpg' : 'hero-banner.jpg';

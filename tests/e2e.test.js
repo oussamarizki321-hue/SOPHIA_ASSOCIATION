@@ -49,6 +49,11 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(html, /id="course-cards"/);
     assert.match(html, /id="live-cards"/);
     assert.doesNotMatch(html, /type="module"/);
+    assert.match(html, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
+    assert.match(
+      fs.readFileSync(path.resolve(__dirname, '../public/js/i18n.js'), 'utf8'),
+      /return \['en', 'fr', 'ar'\]\.includes\(saved\) \? saved : 'ar'/
+    );
 
     const rootIndex = await fetch(`${baseUrl}/index.html`);
     assert.equal(rootIndex.status, 200);
