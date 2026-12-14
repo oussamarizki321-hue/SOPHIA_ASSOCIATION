@@ -64,6 +64,10 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
       const content = fs.readFileSync(path.resolve(__dirname, '../public/js', f), 'utf8');
       assert.equal(content.includes('sophiaassociation@2026'), false, `Secret leaked in ${f}`);
     }
+    const homeJs = fs.readFileSync(path.resolve(__dirname, '../public/js/home.js'), 'utf8');
+    const styles = fs.readFileSync(path.resolve(__dirname, '../public/css/styles.css'), 'utf8');
+    assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
+    assert.match(styles, /\.nav-links,\s*\.nav-actions \.desktop-only \{\s*display: none !important;/);
   });
 
   it('loads bootstrap data from database', async () => {

@@ -56,7 +56,7 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
             <button class="lang-btn ${currentLang === 'fr' ? 'active' : ''}" data-set-lang="fr">FR</button>
             <button class="lang-btn ${currentLang === 'en' ? 'active' : ''}" data-set-lang="en">EN</button>
           </div>
-          <div class="desktop-only" style="display:flex;gap:8px;align-items:center;">
+          <div class="desktop-only">
             ${authButtons}
           </div>
           <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Menu">☰</button>
