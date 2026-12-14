@@ -1,0 +1,237 @@
+const { describe, it, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Use an isolated test database so we don't pollute production data
+const TEST_DB = path.resolve(__dirname, '../data/test-sofia.db');
+if (fs.existsSync(TEST_DB)) fs.unlinkSync(TEST_DB);
+process.env.DB_PATH = TEST_DB;
+process.env.ADMIN_ACCESS_CODE = 'sophiaassociation@2026';
+
+const app = require('../server');
+
+let server;
+let baseUrl;
+
+function extractCookie(res) {
+  const setCookie = res.headers.get('set-cookie');
+  if (!setCookie) return '';
+  return setCookie.split(';')[0];
+}
+
+describe('SOFIA LANGUAGES E2E Suite', () => {
+  before(async () => {
+    await new Promise((resolve) => {
+      server = app.listen(0, () => {
+        const { port } = server.address();
+        baseUrl = `http://127.0.0.1:${port}`;
+        resolve();
+      });
+    });
+  });
+
+  after(async () => {
+    if (server) await new Promise((r) => server.close(r));
+    if (fs.existsSync(TEST_DB)) {
+      try { fs.unlinkSync(TEST_DB); } catch {}
+    }
+  });
+
+  it('serves homepage and does not expose admin secret in public JS', async () => {
+    const res = await fetch(`${baseUrl}/`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /SOFIA LANGUAGES/);
+
+    const publicJsFiles = ['app.js', 'home.js', 'components.js', 'admin.js', 'student.js', 'i18n.js', 'api.js'];
+    for (const f of publicJsFiles) {
+      const content = fs.readFileSync(path.resolve(__dirname, '../public/js', f), 'utf8');
+      assert.equal(content.includes('sophiaassociation@2026'), false, `Secret leaked in ${f}`);
+    }
+  });
+
+  it('loads bootstrap data from database', async () => {
+    const res = await fetch(`${baseUrl}/api/public/bootstrap`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.languages.length, 4);
+    assert.equal(data.courses.length, 4);
+    assert.equal(data.recorded_lessons.length, 5);
+    assert.equal(data.live_lessons.length, 3);
+    assert.equal(data.settings.site_name, 'SOFIA LANGUAGES');
+  });
+
+  it('rejects invalid admin access code and protects admin routes', async () => {
+    const unauth = await fetch(`${baseUrl}/api/admin/overview`);
+    assert.equal(unauth.status, 401);
+
+    const bad = await fetch(`${baseUrl}/api/auth/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accessCode: 'wrong-code-123' }),
+    });
+    assert.equal(bad.status, 401);
+  });
+
+  it('authenticates admin, updates courses/pricing/settings, and syncs to public bootstrap', async () => {
+    const loginRes = await fetch(`${baseUrl}/api/auth/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accessCode: 'sophiaassociation@2026' }),
+    });
+    assert.equal(loginRes.status, 200);
+    const adminCookie = extractCookie(loginRes);
+    assert.ok(adminCookie.includes('sofia_session='));
+
+    const ov = await fetch(`${baseUrl}/api/admin/overview`, {
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(ov.status, 200);
+
+    // Add a new language
+    const addLang = await fetch(`${baseUrl}/api/admin/languages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ code: 'it', name_en: 'Italian', name_fr: 'Italien', name_ar: 'الإيطالية', flag: '🇮🇹' }),
+    });
+    assert.equal(addLang.status, 201);
+
+    // Update website settings
+    const updSettings = await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ site_name: 'SOFIA ACADEMY', whatsapp_number: '212611223344' }),
+    });
+    assert.equal(updSettings.status, 200);
+
+    // Verify public bootstrap immediately reflects changes
+    const boot = await (await fetch(`${baseUrl}/api/public/bootstrap`)).json();
+    assert.equal(boot.languages.length, 5);
+    assert.equal(boot.settings.site_name, 'SOFIA ACADEMY');
+    assert.equal(boot.settings.whatsapp_number, '212611223344');
+
+    // Revert site name back to SOFIA LANGUAGES and remove test language
+    await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ site_name: 'SOFIA LANGUAGES', whatsapp_number: '' }),
+    });
+    const addedLangId = (await addLang.json()).id;
+    await fetch(`${baseUrl}/api/admin/languages/${addedLangId}`, {
+      method: 'DELETE',
+      headers: { Cookie: adminCookie },
+    });
+  });
+
+  it('handles student registration, login, FREE/PAID access, bookings, duplicate prevention, tests & certificates', async () => {
+    const regRes = await fetch(`${baseUrl}/api/auth/student/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: 'Test Student',
+        email: 'student@test.com',
+        password: 'password123',
+        preferred_language: 'fr',
+      }),
+    });
+    assert.equal(regRes.status, 201);
+    const studentCookie = extractCookie(regRes);
+
+    const boot = await (await fetch(`${baseUrl}/api/public/bootstrap`, { headers: { Cookie: studentCookie } })).json();
+    const freeCourse = boot.courses.find((c) => c.pricing_type === 'FREE');
+    const paidCourse = boot.courses.find((c) => c.pricing_type === 'PAID');
+    assert.ok(freeCourse && paidCourse);
+
+    // Enroll in FREE course -> 201
+    const enrollFree = await fetch(`${baseUrl}/api/student/enroll`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+      body: JSON.stringify({ course_id: freeCourse.id }),
+    });
+    assert.equal(enrollFree.status, 201);
+
+    // Attempt to enroll in PAID course without payment -> 402 (never simulated!)
+    const enrollPaid = await fetch(`${baseUrl}/api/student/enroll`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+      body: JSON.stringify({ course_id: paidCourse.id }),
+    });
+    assert.equal(enrollPaid.status, 402);
+
+    // Watch FREE lesson & mark progress
+    const freeLesson = boot.recorded_lessons.find((rl) => rl.pricing_type === 'FREE');
+    const paidLesson = boot.recorded_lessons.find((rl) => rl.pricing_type === 'PAID');
+    const accessFree = await fetch(`${baseUrl}/api/student/lessons/${freeLesson.id}/access`, {
+      headers: { Cookie: studentCookie },
+    });
+    assert.equal(accessFree.status, 200);
+    const accessPaid = await fetch(`${baseUrl}/api/student/lessons/${paidLesson.id}/access`, {
+      headers: { Cookie: studentCookie },
+    });
+    assert.equal(accessPaid.status, 402);
+
+    const progRes = await fetch(`${baseUrl}/api/student/progress`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+      body: JSON.stringify({ lesson_id: freeLesson.id, completed: true }),
+    });
+    assert.equal(progRes.status, 200);
+
+    // Book live lesson & prevent duplicate booking
+    const liveLesson = boot.live_lessons[0];
+    const book1 = await fetch(`${baseUrl}/api/student/bookings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+      body: JSON.stringify({ live_lesson_id: liveLesson.id, booking_type: 'live_lesson' }),
+    });
+    assert.equal(book1.status, 201);
+    const bookingId = (await book1.json()).id;
+
+    const bookDup = await fetch(`${baseUrl}/api/student/bookings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+      body: JSON.stringify({ live_lesson_id: liveLesson.id, booking_type: 'live_lesson' }),
+    });
+    assert.equal(bookDup.status, 409);
+
+    // Cancel booking
+    const cancelRes = await fetch(`${baseUrl}/api/student/bookings/${bookingId}/cancel`, {
+      method: 'POST',
+      headers: { Cookie: studentCookie },
+    });
+    assert.equal(cancelRes.status, 200);
+
+    // Take test & earn certificate
+    const testObj = boot.tests[0];
+    const testData = await (
+      await fetch(`${baseUrl}/api/student/tests/${testObj.id}`, { headers: { Cookie: studentCookie } })
+    ).json();
+    assert.ok(testData.questions.length > 0);
+    // For seeded French A1 test, correct answers are indices: 1, 2, 2
+    const answers = {};
+    const expected = [1, 2, 2];
+    testData.questions.forEach((q, idx) => {
+      answers[String(q.id)] = expected[idx] ?? 0;
+    });
+    const submitRes = await fetch(`${baseUrl}/api/student/tests/${testObj.id}/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+      body: JSON.stringify({ answers }),
+    });
+    assert.equal(submitRes.status, 200);
+    const submitJson = await submitRes.json();
+    assert.equal(submitJson.passed, true);
+    assert.equal(submitJson.score, 100);
+    assert.ok(submitJson.certificate?.certificate_code?.startsWith('SOFIA-'));
+
+    // Logout
+    const out = await fetch(`${baseUrl}/api/auth/logout`, {
+      method: 'POST',
+      headers: { Cookie: studentCookie },
+    });
+    assert.equal(out.status, 200);
+    const afterOut = await fetch(`${baseUrl}/api/student/dashboard`, { headers: { Cookie: studentCookie } });
+    assert.equal(afterOut.status, 401);
+  });
+});

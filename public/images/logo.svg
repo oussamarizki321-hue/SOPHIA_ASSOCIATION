@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="sofiaGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="55%" stop-color="#6d28d9"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="20" y1="30" x2="100" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="108" height="108" rx="26" fill="url(#sofiaGrad)" stroke="url(#goldGrad)" stroke-width="3"/>
+  <!-- Graduation Cap -->
+  <path d="M60 22L24 38L60 54L96 38L60 22Z" fill="#ffffff" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M40 46V60C40 66 49 71 60 71C71 71 80 66 80 60V46" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M90 41V61" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="90" cy="64" r="3.5" fill="url(#goldGrad)"/>
+  <!-- Open Book -->
+  <path d="M26 76C26 72 30 70 36 70C45 70 54 73 60 78C66 73 75 70 84 70C90 70 94 72 94 76V95C94 97 92 98 89 98C79 98 68 95 60 91C52 95 41 98 31 98C28 98 26 97 26 95V76Z" fill="url(#goldGrad)" opacity="0.95"/>
+  <path d="M60 78V91" stroke="#1e1b4b" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Sparkle -->
+  <path d="M24 25L26 30L31 32L26 34L24 39L22 34L17 32L22 30L24 25Z" fill="#fde047"/>
+</svg>
