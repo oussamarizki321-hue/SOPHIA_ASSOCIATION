@@ -8,7 +8,8 @@ let db;
 function getDb() {
   if (db) return db;
 
-  const dbPath = path.resolve(process.cwd(), process.env.DB_PATH || './data/sofia.db');
+  const defaultDbPath = process.env.VERCEL ? '/tmp/sofia.db' : './data/sofia.db';
+  const dbPath = path.resolve(process.cwd(), process.env.DB_PATH || defaultDbPath);
   const dir = path.dirname(dbPath);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -251,7 +252,7 @@ function seedInitialData(database) {
   // 2. Seed Website Settings
   const defaultSettings = {
     site_name: 'SOFIA LANGUAGES',
-    logo_url: '/images/sofia-logo.jpg',
+    logo_url: '/images/sophia-logo.jpg',
     hero_image_url: '/images/hero-banner.jpg',
     hero_title_en: 'Sofia Association — Academic Support & Foreign Languages',
     hero_title_fr: 'Association Sofia — Soutien Scolaire & Langues Étrangères',
@@ -293,6 +294,9 @@ function seedInitialData(database) {
   for (const [k, v] of Object.entries(defaultSettings)) {
     insertSetting.run(k, String(v));
   }
+  database
+    .prepare("UPDATE website_settings SET value = ? WHERE key = 'logo_url' AND value = ?")
+    .run(defaultSettings.logo_url, '/images/sofia-logo.jpg');
 
   // 3. Seed Languages if empty
   const langCount = database.prepare('SELECT COUNT(*) AS count FROM languages').get().count;

@@ -43,6 +43,19 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(res.status, 200);
     const html = await res.text();
     assert.match(html, /SOFIA LANGUAGES/);
+    assert.match(html, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
+    assert.match(html, /'images\/sophia-logo\.jpg'/);
+    assert.match(html, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
+    assert.match(html, /id="course-cards"/);
+    assert.match(html, /id="live-cards"/);
+    assert.doesNotMatch(html, /type="module"/);
+
+    const rootIndex = await fetch(`${baseUrl}/index.html`);
+    assert.equal(rootIndex.status, 200);
+    assert.equal(await rootIndex.text(), html);
+    const favicon = await fetch(`${baseUrl}/images/sophia-logo.jpg`);
+    assert.equal(favicon.status, 200);
+    assert.match(favicon.headers.get('content-type'), /image\/jpeg/);
 
     const publicJsFiles = ['app.js', 'home.js', 'components.js', 'admin.js', 'student.js', 'i18n.js', 'api.js'];
     for (const f of publicJsFiles) {

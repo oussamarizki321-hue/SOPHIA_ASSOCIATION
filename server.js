@@ -22,7 +22,8 @@ app.use(attachSession);
 
 // Serve static assets & uploaded media
 app.use(express.static(path.resolve(__dirname, 'public')));
-app.use('/uploads', express.static(path.resolve(__dirname, 'uploads')));
+const uploadsDir = process.env.VERCEL ? '/tmp/uploads' : path.resolve(__dirname, 'uploads');
+app.use('/uploads', express.static(uploadsDir));
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -41,7 +42,7 @@ app.use((req, res, next) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ error: 'API endpoint not found' });
   }
-  res.sendFile(path.resolve(__dirname, 'public', 'index.html'));
+  res.sendFile(path.resolve(__dirname, 'index.html'));
 });
 
 // Global error handler

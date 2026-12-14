@@ -14,7 +14,8 @@ router.use(requireAdmin);
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const isVideo = file.mimetype.startsWith('video/');
-    const dir = path.resolve(process.cwd(), 'uploads', isVideo ? 'videos' : 'images');
+    const baseUploads = process.env.VERCEL ? '/tmp/uploads' : path.resolve(process.cwd(), 'uploads');
+    const dir = path.resolve(baseUploads, isVideo ? 'videos' : 'images');
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },

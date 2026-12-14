@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1f4d" />
+  <title>SOFIA LANGUAGES — Learn Languages. Open New Worlds.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link id="site-favicon" rel="icon" type="image/jpeg" />
+  <link id="site-styles" rel="stylesheet" />
+  <script>
+    window.sofiaAssetBase = window.location.protocol === 'file:' ? './public/' : '/';
+    document.getElementById('site-favicon').href = window.sofiaAssetBase + 'images/sophia-logo.jpg';
+    document.getElementById('site-styles').href = window.sofiaAssetBase + 'css/styles.css';
+  </script>
+  <style>
+    .brand-logo, .footer-logo { object-fit: contain; }
+    .faq-item .faq-q { width: 100%; text-align: start; }
+    .lesson-course { margin: 0; color: var(--purple); font-size: 0.84rem; font-weight: 700; }
+    .live-details, .contact-details, .footer-links { display: flex; flex-direction: column; gap: 8px; }
+    .live-details { color: var(--text-muted); font-size: 0.85rem; }
+    .footer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .footer-brand h4 { margin: 0; color: #fff; }
+    .contact-booking-card { justify-content: center; }
+    @media (max-width: 768px) {
+      .navbar-inner { flex-wrap: wrap; }
+      .nav-links { display: none; }
+      .lang-switcher { margin-inline-start: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="#home" aria-label="SOFIA LANGUAGES">
+        <img class="brand-logo site-logo" alt="SOFIA LANGUAGES" />
+        <span class="brand-text">
+          <span class="brand-name">SOFIA LANGUAGES</span>
+          <span class="brand-sub" data-i18n="tagline">تعلّم اللغات. افتح آفاقاً جديدة.</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a class="nav-link" href="#home" data-i18n="navHome">الرئيسية</a>
+        <a class="nav-link" href="#languages" data-i18n="navLanguages">اللغات</a>
+        <a class="nav-link" href="#courses" data-i18n="navCourses">الدورات</a>
+        <a class="nav-link" href="#recorded" data-i18n="navRecorded">الدروس المسجلة</a>
+        <a class="nav-link" href="#live" data-i18n="navLive">حصص مباشرة</a>
+        <a class="nav-link" href="#contact" data-i18n="navContact">تواصل معنا</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switcher" role="group" aria-label="Choose language">
+          <button class="lang-btn" type="button" data-language="ar">AR</button>
+          <button class="lang-btn" type="button" data-language="fr">FR</button>
+          <button class="lang-btn active" type="button" data-language="en">EN</button>
+        </div>
+        <div class="desktop-only" style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-outline btn-sm" type="button" data-offline-action="login" data-i18n="login">Student Login</button>
+          <button class="btn btn-primary btn-sm" type="button" data-offline-action="register" data-i18n="register">Register</button>
+        </div>
+        <button class="mobile-menu-btn" id="mobile-menu-toggle" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+      <a class="nav-link" href="#home" data-i18n="navHome">الرئيسية</a>
+      <a class="nav-link" href="#languages" data-i18n="navLanguages">اللغات</a>
+      <a class="nav-link" href="#courses" data-i18n="navCourses">الدورات</a>
+      <a class="nav-link" href="#recorded" data-i18n="navRecorded">الدروس المسجلة</a>
+      <a class="nav-link" href="#live" data-i18n="navLive">حصص مباشرة</a>
+      <a class="nav-link" href="#contact" data-i18n="navContact">تواصل معنا</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+        <button class="btn btn-outline btn-sm" type="button" data-offline-action="login" data-i18n="login">Student Login</button>
+        <button class="btn btn-primary btn-sm" type="button" data-offline-action="register" data-i18n="register">Register</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-bg-layer"></div>
+      <div class="container hero-main-area">
+        <div class="hero-content-wrap">
+          <div class="hero-tagline">✨ <span data-i18n="tagline">تعلّم اللغات. افتح آفاقاً جديدة.</span></div>
+          <h1><span class="hero-gold" data-i18n="heroTitleLead">Sofia Association —</span><br /><span data-i18n="heroTitleTail">Academic Support & Foreign Languages</span></h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">مقرها في تنغير، المغرب. أتقن اللغات عبر دروس مباشرة ومسجلة.</p>
+          <div class="hero-cta">
+            <a class="btn btn-gold" href="#courses">▶ <span data-i18n="startLearning">ابدأ التعلّم</span> ›</a>
+            <a class="btn btn-outline-light" href="#contact">📅 <span data-i18n="bookLesson">احجز حصة</span> ›</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-bottom-bar">
+        <div class="container hero-highlights">
+          <div class="hero-stat">🎥 <span data-i18n="statLive">دروس مباشرة ومسجلة</span></div>
+          <div class="hero-stat">🌍 <span data-i18n="statLanguages">أربع لغات</span></div>
+          <div class="hero-stat">🏆 <span data-i18n="statAssessments">تقييمات وشهادات</span></div>
+          <div class="hero-stat">📈 <span data-i18n="statProgress">تتبع التقدم</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="languages">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="languagesEyebrow">اللغات التي ندرّسها</span>
+          <h2 data-i18n="languagesTitle">اختر رحلتك اللغوية</h2>
+          <p data-i18n="languagesSubtitle">برامج منظمة للتميز الدراسي والتطور المهني والتواصل بثقة.</p>
+        </div>
+        <div class="grid-4" id="language-cards"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="courses">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="coursesEyebrow">دورات مميزة</span>
+          <h2 data-i18n="coursesTitle">دورات تعليمية منظمة</h2>
+          <p data-i18n="coursesSubtitle">تعلّم خطوة بخطوة مع أهداف واضحة ودروس وتقييمات.</p>
+        </div>
+        <div class="filter-pills" id="course-filters"></div>
+        <div class="grid-2" id="course-cards"></div>
+      </div>
+    </section>
+
+    <section class="section" id="recorded">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="recordedEyebrow">مكتبة عند الطلب</span>
+          <h2 data-i18n="recordedTitle">دروس فيديو مسجلة</h2>
+          <p data-i18n="recordedSubtitle">راجع ملخصات الدروس وتعلّم حسب وقتك.</p>
+        </div>
+        <div class="grid-3" id="recorded-cards"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="live">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="liveEyebrow">تدريب تفاعلي</span>
+          <h2 data-i18n="liveTitle">الحصص المباشرة القادمة</h2>
+          <p data-i18n="liveSubtitle">تعرّف على الحصص المتاحة وتواصل معنا للاستفسار عن الحجز.</p>
+        </div>
+        <div class="grid-3" id="live-cards"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="howEyebrow">طريقة بسيطة</span>
+          <h2 data-i18n="howTitle">كيف تعمل صوفيا للغات؟</h2>
+        </div>
+        <div class="grid-4" id="steps-cards"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="whyEyebrow">ما يميزنا</span>
+          <h2 data-i18n="whyTitle">لماذا تختار صوفيا للغات؟</h2>
+        </div>
+        <div class="grid-4" id="benefit-cards"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="testimonialsEyebrow">آراء الطلبة</span>
+          <h2 data-i18n="testimonialsTitle">ماذا يقول المتعلمون؟</h2>
+        </div>
+        <div class="grid-3" id="testimonial-cards"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="faqEyebrow">أسئلة شائعة</span>
+          <h2 data-i18n="faqTitle">أجوبة عن الأسئلة المتكررة</h2>
+        </div>
+        <div class="faq-list" id="faq-list"></div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="contactEyebrow">نحن هنا لمساعدتك</span>
+          <h2 data-i18n="contactTitle">تواصل معنا</h2>
+          <p data-i18n="contactSubtitle">للاستفسار عن الدورات أو الحصص، راسلنا عبر البريد الإلكتروني.</p>
+        </div>
+        <div class="grid-2" style="max-width:920px;margin:0 auto;">
+          <div class="card">
+            <div class="card-top">
+              <h3 class="card-title">SOFIA LANGUAGES</h3>
+            </div>
+            <p class="card-desc" data-i18n="aboutText">تمكّن منصة صوفيا الطلبة من خلال مسارات منظمة ودروس تفاعلية.</p>
+            <div class="contact-details">
+              <p>📍 <span data-i18n="address">تنغير، جهة درعة تافيلالت، المغرب</span></p>
+              <p>✉️ <a href="mailto:contact@sofialanguages.com">contact@sofialanguages.com</a></p>
+            </div>
+            <a class="btn btn-success" href="mailto:contact@sofialanguages.com" data-i18n="emailUs">راسلنا</a>
+          </div>
+          <div class="card contact-booking-card">
+            <h3 class="card-title">📅 <span data-i18n="bookingTitle">مهتم بحصة أو دورة؟</span></h3>
+            <p class="card-desc" data-i18n="bookingText">أرسل لنا رسالة بالبريد الإلكتروني وسنساعدك في اختيار البرنامج المناسب.</p>
+            <a class="btn btn-primary" href="mailto:contact@sofialanguages.com?subject=SOFIA%20LANGUAGES%20-%20Information" data-i18n="contactUs">تواصل معنا</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img class="footer-logo site-logo" alt="SOFIA LANGUAGES" />
+            <h4>SOFIA LANGUAGES</h4>
+          </div>
+          <p data-i18n="footerAbout">الدعم المدرسي واللغات الأجنبية — تنغير، المغرب.</p>
+        </div>
+        <div>
+          <h4 data-i18n="navLanguages">اللغات</h4>
+          <div class="footer-links">
+            <a href="#courses">🇫🇷 <span data-i18n="french">الفرنسية</span></a>
+            <a href="#courses">🇬🇧 <span data-i18n="english">الإنجليزية</span></a>
+            <a href="#courses">🇪🇸 <span data-i18n="spanish">الإسبانية</span></a>
+            <a href="#courses">🇩🇪 <span data-i18n="german">الألمانية</span></a>
+          </div>
+        </div>
+        <div>
+          <h4 data-i18n="navContact">تواصل معنا</h4>
+          <div class="footer-links">
+            <a href="mailto:contact@sofialanguages.com">contact@sofialanguages.com</a>
+            <span data-i18n="address">تنغير، جهة درعة تافيلالت، المغرب</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom" data-i18n="copyright">© 2026 صوفيا للغات — الدعم المدرسي واللغات الأجنبية. جميع الحقوق محفوظة.</div>
+    </div>
+  </footer>
+
+  <script>
+    const text = {
+      ar: {
+        tagline: 'تعلّم اللغات. افتح آفاقاً جديدة.', navHome: 'الرئيسية', navLanguages: 'اللغات', navCourses: 'الدورات',
+        navRecorded: 'الدروس المسجلة', navLive: 'حصص مباشرة', navContact: 'تواصل معنا',
+        login: 'دخول الطالب', register: 'تسجيل جديد',
+        heroTitleLead: 'جمعية صوفيا —', heroTitleTail: 'الدعم المدرسي واللغات الأجنبية',
+        heroSubtitle: 'مقرها في تنغير (جهة درعة تافيلالت، المغرب). أتقن الفرنسية والإنجليزية والإسبانية والألمانية عبر دروس مباشرة ومسجلة واختبارات تفاعلية وشهادات معتمدة.',
+        startLearning: 'ابدأ التعلّم', contactUs: 'تواصل معنا', statLive: 'دروس مباشرة ومسجلة', statLanguages: 'أربع لغات',
+        statAssessments: 'تقييمات وشهادات', statProgress: 'تتبع التقدم', languagesEyebrow: 'اللغات التي ندرّسها',
+        languagesTitle: 'اختر رحلتك اللغوية', languagesSubtitle: 'برامج منظمة للتميز الدراسي والتطور المهني والتواصل بثقة.',
+        coursesEyebrow: 'دورات مميزة', coursesTitle: 'دورات تعليمية منظمة',
+        coursesSubtitle: 'تعلّم خطوة بخطوة مع أهداف واضحة ودروس وتقييمات.', recordedEyebrow: 'مكتبة عند الطلب',
+        recordedTitle: 'دروس فيديو مسجلة', recordedSubtitle: 'راجع ملخصات الدروس وتعلّم حسب وقتك.',
+        liveEyebrow: 'تدريب تفاعلي', liveTitle: 'الحصص المباشرة القادمة',
+        liveSubtitle: 'تعرّف على الحصص المتاحة وتواصل معنا للاستفسار عن الحجز.', howEyebrow: 'طريقة بسيطة',
+        howTitle: 'كيف تعمل صوفيا للغات؟', whyEyebrow: 'ما يميزنا', whyTitle: 'لماذا تختار صوفيا للغات؟',
+        testimonialsEyebrow: 'آراء الطلبة', testimonialsTitle: 'ماذا يقول المتعلمون؟', faqEyebrow: 'أسئلة شائعة',
+        faqTitle: 'أجوبة عن الأسئلة المتكررة', contactEyebrow: 'نحن هنا لمساعدتك', contactTitle: 'تواصل معنا',
+        contactSubtitle: 'للاستفسار عن الدورات أو الحصص، راسلنا عبر البريد الإلكتروني.',
+        aboutText: 'تمكّن منصة صوفيا الطلبة من خلال مسارات منظمة ودروس تفاعلية مباشرة وتتبع للتقدم.',
+        address: 'تنغير، جهة درعة تافيلالت، المغرب', emailUs: 'راسلنا', bookingTitle: 'مهتم بحصة أو دورة؟',
+        bookingText: 'أرسل لنا رسالة بالبريد الإلكتروني وسنساعدك في اختيار البرنامج المناسب.',
+        footerAbout: 'الدعم المدرسي واللغات الأجنبية — تنغير، المغرب.',
+        copyright: '© 2026 صوفيا للغات — الدعم المدرسي واللغات الأجنبية. جميع الحقوق محفوظة.',
+        french: 'الفرنسية', english: 'الإنجليزية', spanish: 'الإسبانية', german: 'الألمانية',
+        explore: 'استكشف الدورات', all: 'الكل', free: 'مجاني', paid: 'مدفوع', enroll: 'سجل مجاناً',
+        unlock: 'افتح الدورة', watch: 'شاهد الدرس', instructor: 'الأستاذة', seats: 'مقاعد متاحة',
+        bookLesson: 'احجز حصة', bookSeat: 'احجز مقعدك', minutes: 'دقيقة', level: 'المستوى', mad: 'درهم',
+        accountOffline: 'تسجيل الدخول متاح في النسخة الكاملة للموقع فقط.',
+        registerOffline: 'إنشاء الحساب متاح في النسخة الكاملة للموقع فقط.',
+        steps: [
+          ['١. اختر مسارك', 'تعرّف على اللغات والدورات واختر ما يناسب أهدافك.'],
+          ['٢. ابدأ التعلّم', 'استفد من الدروس المسجلة والحصص التفاعلية.'],
+          ['٣. مارس وتقدّم', 'طبّق ما تعلمته وواصل تطوير مهاراتك اللغوية.'],
+          ['٤. قيّم مستواك', 'تابع تقدمك واستعد لتحقيق أهدافك التعليمية.']
+        ],
+        benefits: [
+          ['تعليم منظم', 'مستويات واضحة وأهداف تعلم قابلة للقياس.'],
+          ['مرونة في التعلّم', 'اجمع بين الحصص التفاعلية والدروس المسجلة.'],
+          ['تجربة متعددة اللغات', 'محتوى باللغات العربية والفرنسية والإنجليزية.'],
+          ['أسعار واضحة', 'تعرف على ثمن كل دورة بالدرهم المغربي.']
+        ],
+        testimonials: [
+          ['نادي المحادثة الفرنسية ساعدني على التحدث بثقة خلال أسابيع.', 'سلمى — طالبة فرنسية'],
+          ['الدعم باللغة العربية جعل دروس الإنجليزية واضحة جداً.', 'يوسف — طالب إنجليزية'],
+          ['دروس الألمانية المنظمة شجعتني على الاستمرار.', 'أمينة — طالبة ألمانية']
+        ],
+        faqs: [
+          ['كيف أبدأ التعلّم؟', 'تصفح اللغات والدورات واختر البرنامج الذي يناسب مستواك.'],
+          ['ما الفرق بين الدروس المجانية والمدفوعة؟', 'تظهر تكلفة كل دورة أو درس مدفوع بالدرهم المغربي.'],
+          ['هل توجد دروس مباشرة؟', 'نعم، تعرض صفحة الحصص المواعيد والمقاعد المتاحة.'],
+          ['ما اللغات المتوفرة؟', 'الفرنسية والإنجليزية والإسبانية والألمانية.']
+        ]
+      },
+      en: {
+        tagline: 'Learn Languages. Open New Worlds.', navHome: 'Home', navLanguages: 'Languages', navCourses: 'Courses',
+        navRecorded: 'Recorded Lessons', navLive: 'Live Classes', navContact: 'Contact',
+        login: 'Student Login', register: 'Register',
+        heroTitleLead: 'Sofia Association —', heroTitleTail: 'Academic Support & Foreign Languages',
+        heroSubtitle: 'Based in Tinghir, Morocco. Master French, English, Spanish, and German through live and recorded lessons.',
+        startLearning: 'Start Learning', contactUs: 'Contact Us', statLive: 'Live & Recorded Classes',
+        statLanguages: 'Four Languages', statAssessments: 'Assessments & Certificates', statProgress: 'Progress Tracking',
+        languagesEyebrow: 'Languages Taught', languagesTitle: 'Choose Your Language Journey',
+        languagesSubtitle: 'Structured programs for academic excellence, career growth, and real-world fluency.',
+        coursesEyebrow: 'Featured Courses', coursesTitle: 'Structured Online Courses',
+        coursesSubtitle: 'Learn step-by-step with clear objectives, lessons, and assessments.',
+        recordedEyebrow: 'On-Demand Library', recordedTitle: 'Recorded Video Lessons',
+        recordedSubtitle: 'Explore lesson summaries and study at your own pace.',
+        liveEyebrow: 'Interactive Coaching', liveTitle: 'Upcoming Live Classes',
+        liveSubtitle: 'Explore available classes and contact us about booking.', howEyebrow: 'Simple Process',
+        howTitle: 'How Sofia Languages Works', whyEyebrow: 'Our Advantage', whyTitle: 'Why Choose Sofia Languages?',
+        testimonialsEyebrow: 'Student Voices', testimonialsTitle: 'What Our Learners Say', faqEyebrow: 'FAQ',
+        faqTitle: 'Frequently Asked Questions', contactEyebrow: 'Get in Touch', contactTitle: 'Contact Us',
+        contactSubtitle: 'For course or class enquiries, send us an email.',
+        aboutText: 'Sofia Languages empowers students with structured courses, interactive coaching, and progress tracking.',
+        address: 'Tinghir, Drâa-Tafilalet, Morocco', emailUs: 'Email Us', bookingTitle: 'Interested in a class or course?',
+        bookingText: 'Email us and we will help you choose the right program.',
+        footerAbout: 'Academic Support & Foreign Languages — Tinghir, Morocco.',
+        copyright: '© 2026 SOFIA LANGUAGES — Academic Support & Foreign Languages. All rights reserved.',
+        french: 'French', english: 'English', spanish: 'Spanish', german: 'German',
+        explore: 'Explore Courses', all: 'All', free: 'FREE', paid: 'PAID', enroll: 'Enroll Free',
+        unlock: 'Unlock Course', watch: 'Watch Lesson', instructor: 'Instructor', seats: 'seats available',
+        bookLesson: 'Book a Lesson', bookSeat: 'Book Seat', minutes: 'min', level: 'Level', mad: 'MAD',
+        accountOffline: 'Student login is available in the full online website.',
+        registerOffline: 'Account registration is available in the full online website.',
+        steps: [
+          ['1. Choose Your Path', 'Explore languages and courses to find the right fit.'],
+          ['2. Start Learning', 'Make use of recorded lessons and interactive classes.'],
+          ['3. Practice & Progress', 'Apply what you learn and develop your language skills.'],
+          ['4. Assess Your Skills', 'Track your progress and work toward your goals.']
+        ],
+        benefits: [
+          ['Structured Pedagogy', 'Clear levels and measurable learning objectives.'],
+          ['Flexible Learning', 'Combine interactive classes with recorded lessons.'],
+          ['Multilingual Experience', 'Content in Arabic, French, and English.'],
+          ['Transparent Pricing', 'See course prices in Moroccan dirhams.']
+        ],
+        testimonials: [
+          ['The French speaking club helped me speak with confidence in weeks.', 'Salma — French Student'],
+          ['Arabic support made the English lessons crystal clear.', 'Youssef — English Student'],
+          ['The structured German lessons kept me motivated.', 'Amina — German Student']
+        ],
+        faqs: [
+          ['How do I start learning?', 'Browse the languages and courses, then choose a program that fits your level.'],
+          ['What is the difference between free and paid lessons?', 'Prices for paid courses and lessons are shown in MAD.'],
+          ['Are live classes available?', 'Yes. The live classes section shows schedules and available seats.'],
+          ['Which languages are offered?', 'French, English, Spanish, and German.']
+        ]
+      },
+      fr: {
+        tagline: 'Apprenez les langues. Ouvrez de nouveaux horizons.', navHome: 'Accueil', navLanguages: 'Langues',
+        navCourses: 'Cours', navRecorded: 'Leçons enregistrées', navLive: 'Cours en direct', navContact: 'Contact',
+        login: 'Connexion Étudiant', register: 'Inscription',
+        heroTitleLead: 'Association Sofia —', heroTitleTail: 'Soutien Scolaire & Langues Étrangères',
+        heroSubtitle: 'Basée à Tinghir, au Maroc. Maîtrisez le français, l’anglais, l’espagnol et l’allemand grâce aux cours en direct et enregistrés.',
+        startLearning: 'Commencer', contactUs: 'Nous contacter', statLive: 'Cours en direct et enregistrés',
+        statLanguages: 'Quatre langues', statAssessments: 'Évaluations et certificats', statProgress: 'Suivi des progrès',
+        languagesEyebrow: 'Langues enseignées', languagesTitle: 'Choisissez votre parcours linguistique',
+        languagesSubtitle: 'Des programmes structurés pour réussir vos études, votre carrière et communiquer avec aisance.',
+        coursesEyebrow: 'Cours proposés', coursesTitle: 'Cours en ligne structurés',
+        coursesSubtitle: 'Apprenez progressivement avec des objectifs, des leçons et des évaluations clairs.',
+        recordedEyebrow: 'Bibliothèque à la demande', recordedTitle: 'Leçons vidéo enregistrées',
+        recordedSubtitle: 'Consultez les résumés et apprenez à votre rythme.',
+        liveEyebrow: 'Coaching interactif', liveTitle: 'Prochains cours en direct',
+        liveSubtitle: 'Découvrez les cours disponibles et contactez-nous pour réserver.', howEyebrow: 'Processus simple',
+        howTitle: 'Comment fonctionne Sofia Languages ?', whyEyebrow: 'Nos atouts',
+        whyTitle: 'Pourquoi choisir Sofia Languages ?', testimonialsEyebrow: 'Témoignages',
+        testimonialsTitle: 'Ce que disent nos apprenants', faqEyebrow: 'FAQ',
+        faqTitle: 'Questions fréquentes', contactEyebrow: 'Restons en contact', contactTitle: 'Nous contacter',
+        contactSubtitle: 'Pour toute question sur les cours, envoyez-nous un e-mail.',
+        aboutText: 'Sofia Languages accompagne les apprenants avec des cours structurés, un coaching interactif et un suivi des progrès.',
+        address: 'Tinghir, Drâa-Tafilalet, Maroc', emailUs: 'Nous écrire', bookingTitle: 'Un cours vous intéresse ?',
+        bookingText: 'Écrivez-nous et nous vous aiderons à choisir le programme adapté.',
+        footerAbout: 'Soutien scolaire et langues étrangères — Tinghir, Maroc.',
+        copyright: '© 2026 SOFIA LANGUAGES — Soutien Scolaire & Langues Étrangères. Tous droits réservés.',
+        french: 'Français', english: 'Anglais', spanish: 'Espagnol', german: 'Allemand',
+        explore: 'Voir les cours', all: 'Tous', free: 'GRATUIT', paid: 'PAYANT', enroll: 'Inscription gratuite',
+        unlock: 'Débloquer le cours', watch: 'Voir la leçon', instructor: 'Professeure', seats: 'places disponibles',
+        bookLesson: 'Réserver un Cours', bookSeat: 'Réserver une Place', minutes: 'min', level: 'Niveau', mad: 'MAD',
+        accountOffline: 'La connexion est disponible uniquement sur le site complet en ligne.',
+        registerOffline: 'La création de compte est disponible sur le site complet en ligne.',
+        steps: [
+          ['1. Choisissez votre parcours', 'Découvrez les langues et les cours adaptés à vos objectifs.'],
+          ['2. Commencez à apprendre', 'Profitez des leçons enregistrées et des cours interactifs.'],
+          ['3. Pratiquez et progressez', 'Mettez en pratique vos acquis et développez vos compétences.'],
+          ['4. Évaluez vos compétences', 'Suivez vos progrès et avancez vers vos objectifs.']
+        ],
+        benefits: [
+          ['Pédagogie structurée', 'Des niveaux clairs et des objectifs mesurables.'],
+          ['Apprentissage flexible', 'Combinez cours interactifs et leçons enregistrées.'],
+          ['Expérience multilingue', 'Contenu en arabe, français et anglais.'],
+          ['Tarifs transparents', 'Consultez les tarifs en dirhams marocains.']
+        ],
+        testimonials: [
+          ['Le club de conversation française m’a aidée à parler avec confiance.', 'Salma — Étudiante en français'],
+          ['Le soutien en arabe a rendu les cours d’anglais très clairs.', 'Youssef — Étudiant en anglais'],
+          ['Les cours structurés d’allemand m’ont motivée.', 'Amina — Étudiante en allemand']
+        ],
+        faqs: [
+          ['Comment commencer à apprendre ?', 'Parcourez les langues et les cours, puis choisissez un programme adapté.'],
+          ['Quelle différence entre les cours gratuits et payants ?', 'Les tarifs des cours payants sont affichés en MAD.'],
+          ['Y a-t-il des cours en direct ?', 'Oui. La section des cours en direct affiche les horaires et les places disponibles.'],
+          ['Quelles langues sont proposées ?', 'Le français, l’anglais, l’espagnol et l’allemand.']
+        ]
+      }
+    };
+
+    const languages = [
+      { id: 1, code: 'fr', flag: '🇫🇷', name: { en: 'French', fr: 'Français', ar: 'الفرنسية' }, description: { en: 'Master academic, conversational, and professional French from A1 to C1.', fr: 'Maîtrisez le français académique, conversationnel et professionnel de A1 à C1.', ar: 'أتقن اللغة الفرنسية الأكاديمية والتواصلية والمهنية من المستوى A1 إلى C1.' } },
+      { id: 2, code: 'en', flag: '🇬🇧', name: { en: 'English', fr: 'Anglais', ar: 'الإنجليزية' }, description: { en: 'Build fluency in global English for studies, career, and international exams.', fr: 'Développez votre aisance en anglais pour les études, la carrière et les examens.', ar: 'طوّر طلاقتك في اللغة الإنجليزية للدراسة والعمل والامتحانات الدولية.' } },
+      { id: 3, code: 'es', flag: '🇪🇸', name: { en: 'Spanish', fr: 'Espagnol', ar: 'الإسبانية' }, description: { en: 'Learn vibrant Spanish with practical speaking workshops and clear grammar.', fr: 'Apprenez l’espagnol avec des ateliers pratiques et une grammaire claire.', ar: 'تعلّم اللغة الإسبانية عبر ورشات محادثة عملية وقواعد مبسطة.' } },
+      { id: 4, code: 'de', flag: '🇩🇪', name: { en: 'German', fr: 'Allemand', ar: 'الألمانية' }, description: { en: 'Structured German courses tailored for university, Goethe prep, and work.', fr: 'Cours d’allemand structurés pour les études, la préparation Goethe et l’emploi.', ar: 'دروس ألمانية منظمة للدراسة الجامعية والتحضير لامتحانات غوته والعمل.' } }
+    ];
+
+    const courses = [
+      { id: 1, languageId: 1, flag: '🇫🇷', language: { en: 'French', fr: 'Français', ar: 'الفرنسية' }, title: { en: 'French Foundations (A1-A2)', fr: 'Fondamentaux du Français (A1-A2)', ar: 'أساسيات اللغة الفرنسية (A1-A2)' }, description: { en: 'Complete beginner-to-elementary French covering pronunciation, essential grammar, and everyday conversation.', fr: 'Parcours complet débutant couvrant la prononciation, la grammaire essentielle et la conversation.', ar: 'مسار متكامل للمبتدئين يشمل النطق الصحيح والقواعد الأساسية والمحادثة اليومية.' }, level: { en: 'Beginner', fr: 'Débutant', ar: 'مبتدئ' }, price: 0 },
+      { id: 2, languageId: 2, flag: '🇬🇧', language: { en: 'English', fr: 'Anglais', ar: 'الإنجليزية' }, title: { en: 'Academic & Business English (B1-B2)', fr: 'Anglais Académique & Professionnel (B1-B2)', ar: 'الإنجليزية الأكاديمية والمهنية (B1-B2)' }, description: { en: 'Advance your English fluency for university presentations, essays, interviews, and global communication.', fr: 'Perfectionnez votre anglais pour les présentations, entretiens et la communication internationale.', ar: 'طوّر مستواك في الإنجليزية للعروض الجامعية والمقابلات المهنية والتواصل الدولي.' }, level: { en: 'Intermediate', fr: 'Intermédiaire', ar: 'متوسط' }, price: 150 },
+      { id: 3, languageId: 3, flag: '🇪🇸', language: { en: 'Spanish', fr: 'Espagnol', ar: 'الإسبانية' }, title: { en: 'Spanish Conversation Starter', fr: 'Initiation à l’Espagnol Oral', ar: 'مدخل إلى المحادثة الإسبانية' }, description: { en: 'Practical Spanish phrases, listening drills, and cultural expressions for rapid speaking confidence.', fr: 'Phrases pratiques, compréhension orale et expressions culturelles pour parler rapidement.', ar: 'عبارات عملية وتدريبات استماع للتحدث بالإسبانية بثقة وسرعة.' }, level: { en: 'Beginner', fr: 'Débutant', ar: 'مبتدئ' }, price: 0 },
+      { id: 4, languageId: 4, flag: '🇩🇪', language: { en: 'German', fr: 'Allemand', ar: 'الألمانية' }, title: { en: 'German A1 Intensive', fr: 'Allemand A1 Intensif', ar: 'الألمانية المكثفة مستوى A1' }, description: { en: 'Step-by-step German grammar, vocabulary building, and Goethe A1 exam readiness.', fr: 'Grammaire allemande étape par étape, vocabulaire et préparation à l’examen Goethe A1.', ar: 'قواعد الألمانية خطوة بخطوة وبناء المفردات والتحضير لاجتياز امتحان A1.' }, level: { en: 'Beginner', fr: 'Débutant', ar: 'مبتدئ' }, price: 180 }
+    ];
+
+    const lessons = [
+      { title: { en: 'Lesson 1: French Greetings & Pronunciation', fr: 'Leçon 1 : Salutations et Prononciation', ar: 'الدرس 1: التحيات والنطق الفرنسي' }, description: { en: 'Learn how to greet politely, pronounce nasal vowels, and introduce yourself.', fr: 'Apprenez à saluer poliment, prononcer les voyelles nasales et vous présenter.', ar: 'تعلّم التحية بأدب ونطق الحروف الصوتية والتعريف بنفسك.' }, course: 0, duration: 18, price: 0 },
+      { title: { en: 'Lesson 2: Essential Verbs Être & Avoir', fr: 'Leçon 2 : Les Verbes Être et Avoir', ar: 'الدرس 2: الفعلان الأساسيان Être و Avoir' }, description: { en: 'Master the two most important French verbs with real-life examples.', fr: 'Maîtrisez les deux verbes les plus importants du français avec des exemples concrets.', ar: 'أتقن أهم فعلين في اللغة الفرنسية مع أمثلة تطبيقية.' }, course: 0, duration: 22, price: 0 },
+      { title: { en: 'Lesson 1: Confident Professional Introductions', fr: 'Leçon 1 : Présentations Professionnelles', ar: 'الدرس 1: التقديم المهني بثقة' }, description: { en: 'Structure impactful introductions for interviews and international meetings.', fr: 'Structurez des présentations percutantes pour vos entretiens et réunions.', ar: 'تعلّم تقديم نفسك باحترافية في المقابلات والاجتماعات الدولية.' }, course: 1, duration: 25, price: 30 },
+      { title: { en: 'Lesson 1: Spanish Alphabet & Everyday Phrases', fr: 'Leçon 1 : Alphabet Espagnol et Phrases Clés', ar: 'الدرس 1: الأبجدية الإسبانية والعبارات اليومية' }, description: { en: 'Start speaking Spanish immediately with clear pronunciation rules.', fr: 'Commencez à parler espagnol immédiatement avec des règles de prononciation claires.', ar: 'ابدأ التحدث بالإسبانية فوراً مع قواعد نطق واضحة.' }, course: 2, duration: 16, price: 0 },
+      { title: { en: 'Lesson 1: German Articles (Der, Die, Das)', fr: 'Leçon 1 : Les Articles Allemands (Der, Die, Das)', ar: 'الدرس 1: أدوات التعريف الألمانية' }, description: { en: 'Clear patterns and memory tricks to master German noun genders.', fr: 'Astuces et schémas clairs pour maîtriser les genres en allemand.', ar: 'قواعد مبسطة لإتقان أدوات التعريف في اللغة الألمانية.' }, course: 3, duration: 24, price: 30 }
+    ];
+
+    const liveClasses = [
+      { language: { en: 'French', fr: 'Français', ar: 'الفرنسية' }, flag: '🇫🇷', title: { en: 'French Speaking Club — Everyday Dialogues', fr: 'Club de Conversation Française', ar: 'نادي المحادثة الفرنسية — حوارات يومية' }, description: { en: 'Interactive live group session practicing real-life French dialogues with feedback.', fr: 'Session interactive en direct pour pratiquer les dialogues du quotidien.', ar: 'حصة مباشرة تفاعلية للتدرب على الحوارات اليومية بالفرنسية.' }, instructor: 'Prof. Sofia', date: '2026-12-20T18:00', duration: 60, seats: 15, price: 0 },
+      { language: { en: 'English', fr: 'Anglais', ar: 'الإنجليزية' }, flag: '🇬🇧', title: { en: 'English Interview & Fluency Workshop', fr: 'Atelier d’Aisance et Entretien en Anglais', ar: 'ورشة الطلاقة ومقابلات العمل بالإنجليزية' }, description: { en: 'Live coaching on speaking fluency, pronunciation, and answering interview questions.', fr: 'Coaching en direct sur la fluidité orale et la réussite aux entretiens.', ar: 'تدريب مباشر على الطلاقة اللغوية والإجابة عن أسئلة المقابلات.' }, instructor: 'Prof. Sofia', date: '2026-12-22T19:00', duration: 60, seats: 12, price: 80 },
+      { language: { en: 'German', fr: 'Allemand', ar: 'الألمانية' }, flag: '🇩🇪', title: { en: 'German A1 Q&A and Grammar Clinic', fr: 'Clinique Grammaire Allemand A1', ar: 'حصة مباشرة لقواعد الألمانية A1' }, description: { en: 'Solve your German grammar questions live and practice pronunciation.', fr: 'Résolvez vos questions de grammaire allemande en direct.', ar: 'أجب عن تساؤلاتك في قواعد الألمانية وتدرّب على النطق مباشرة.' }, instructor: 'Prof. Sofia', date: '2026-12-24T17:30', duration: 60, seats: 15, price: 80 }
+    ];
+
+    let currentLanguage = 'en';
+    let selectedLanguage = '';
+    const t = (key) => text[currentLanguage][key];
+    const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const mailto = (subject) => `mailto:contact@sofialanguages.com?subject=${encodeURIComponent(subject)}`;
+    const priceBadge = (price) => `<span class="badge ${price ? 'badge-paid' : 'badge-free'}">${price ? `${t('paid')} · ${price} ${t('mad')}` : t('free')}</span>`;
+
+    function renderLanguages() {
+      document.getElementById('language-cards').innerHTML = languages.map((item) => `
+        <article class="card">
+          <div class="card-top"><span class="lang-flag">${item.flag}</span><span class="badge badge-level">${item.code.toUpperCase()}</span></div>
+          <h3 class="card-title">${esc(item.name[currentLanguage])}</h3>
+          <p class="card-desc">${esc(item.description[currentLanguage])}</p>
+          <div class="card-footer"><button class="btn btn-outline btn-sm" type="button" data-filter-language="${item.id}">${t('explore')}</button></div>
+        </article>`).join('');
+    }
+
+    function renderFilters() {
+      document.getElementById('course-filters').innerHTML =
+        `<button class="filter-pill ${selectedLanguage ? '' : 'active'}" type="button" data-filter-language="">${t('all')}</button>` +
+        languages.map((item) => `<button class="filter-pill ${String(selectedLanguage) === String(item.id) ? 'active' : ''}" type="button" data-filter-language="${item.id}">${item.flag} ${esc(item.name[currentLanguage])}</button>`).join('');
+    }
+
+    function renderCourses() {
+      const visibleCourses = selectedLanguage ? courses.filter((item) => item.languageId === Number(selectedLanguage)) : courses;
+      document.getElementById('course-cards').innerHTML = visibleCourses.map((item) => `
+        <article class="card course-card">
+          <div class="card-top"><span class="badge badge-level">${item.flag} ${esc(item.language[currentLanguage])} · ${esc(item.level[currentLanguage])}</span>${priceBadge(item.price)}</div>
+          <h3 class="card-title">${esc(item.title[currentLanguage])}</h3>
+          <p class="card-desc">${esc(item.description[currentLanguage])}</p>
+          <div class="card-footer">
+            <a class="btn ${item.price ? 'btn-gold' : 'btn-primary'} btn-sm" href="${mailto(`SOFIA LANGUAGES - ${item.title.en}`)}">${item.price ? `${t('unlock')} (${item.price} ${t('mad')})` : t('enroll')}</a>
+            <a class="btn btn-outline btn-sm" href="${mailto(`SOFIA LANGUAGES - ${t('bookLesson')}: ${item.title.en}`)}">📅 ${t('bookLesson')}</a>
+          </div>
+        </article>`).join('');
+      renderFilters();
+    }
+
+    function renderLessons() {
+      document.getElementById('recorded-cards').innerHTML = lessons.map((item) => {
+        const course = courses[item.course];
+        return `<article class="card">
+          <div class="card-top"><span class="badge badge-level">🎬 ${item.duration} ${t('minutes')}</span>${priceBadge(item.price)}</div>
+          <h3 class="card-title">${esc(item.title[currentLanguage])}</h3>
+          <p class="lesson-course">${esc(course.title[currentLanguage])}</p>
+          <p class="card-desc">${esc(item.description[currentLanguage])}</p>
+          <div class="card-footer"><a class="btn ${item.price ? 'btn-outline' : 'btn-primary'} btn-sm" href="${mailto(`SOFIA LANGUAGES - ${item.title.en}`)}">▶ ${t('watch')}</a></div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderLive() {
+      document.getElementById('live-cards').innerHTML = liveClasses.map((item) => `
+        <article class="card">
+          <div class="card-top"><span class="badge badge-level">${item.flag} ${esc(item.language[currentLanguage])}</span>${priceBadge(item.price)}</div>
+          <h3 class="card-title">${esc(item.title[currentLanguage])}</h3>
+          <p class="card-desc">${esc(item.description[currentLanguage])}</p>
+          <div class="live-details">
+            <span>🗓 <strong>${esc(item.date.replace('T', ' '))}</strong> · ${item.duration} ${t('minutes')}</span>
+            <span>👩‍🏫 ${t('instructor')} ${esc(item.instructor)} · 💺 <strong>${item.seats}</strong> ${t('seats')}</span>
+          </div>
+          <div class="card-footer"><a class="btn btn-primary btn-sm" href="${mailto(`SOFIA LANGUAGES - ${item.title.en}`)}">📅 ${t('bookSeat')}</a></div>
+        </article>`).join('');
+    }
+
+    function renderInfoCards(id, entries) {
+      document.getElementById(id).innerHTML = entries.map(([title, description]) =>
+        `<article class="card"><h3 class="card-title">${esc(title)}</h3><p class="card-desc">${esc(description)}</p></article>`
+      ).join('');
+    }
+
+    function renderFaqs() {
+      document.getElementById('faq-list').innerHTML = text[currentLanguage].faqs.map(([question, answer], index) => `
+        <article class="faq-item ${index === 0 ? 'open' : ''}">
+          <button class="faq-q" type="button" aria-expanded="${index === 0}">
+            <span>${esc(question)}</span><span>+</span>
+          </button>
+          <div class="faq-a">${esc(answer)}</div>
+        </article>`).join('');
+    }
+
+    function setLanguage(language) {
+      currentLanguage = language;
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+      const heroImage = language === 'ar' ? 'hero-banner-ar.jpg' : 'hero-banner.jpg';
+      document.querySelector('.hero-bg-layer').style.backgroundImage =
+        `url("${window.sofiaAssetBase}images/${heroImage}")`;
+      document.querySelectorAll('[data-i18n]').forEach((element) => {
+        element.textContent = t(element.dataset.i18n);
+      });
+      document.querySelectorAll('[data-language]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.language === language);
+      });
+      renderLanguages();
+      renderCourses();
+      renderLessons();
+      renderLive();
+      renderInfoCards('steps-cards', text[language].steps);
+      renderInfoCards('benefit-cards', text[language].benefits);
+      renderInfoCards('testimonial-cards', text[language].testimonials);
+      renderFaqs();
+    }
+
+    document.querySelectorAll('.site-logo').forEach((image) => {
+    image.src = window.sofiaAssetBase + 'images/sophia-logo.jpg';
+    });
+
+    document.querySelectorAll('[data-language]').forEach((button) => {
+      button.addEventListener('click', () => setLanguage(button.dataset.language));
+    });
+    document.addEventListener('click', (event) => {
+      const filter = event.target.closest('[data-filter-language]');
+      if (filter) {
+        selectedLanguage = filter.dataset.filterLanguage;
+        renderCourses();
+        document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });
+      }
+      const question = event.target.closest('.faq-q');
+      if (question) {
+        const item = question.closest('.faq-item');
+        item.classList.toggle('open');
+        question.setAttribute('aria-expanded', item.classList.contains('open'));
+      }
+      const offlineAction = event.target.closest('[data-offline-action]');
+      if (offlineAction) {
+        window.alert(t(offlineAction.dataset.offlineAction === 'login' ? 'accountOffline' : 'registerOffline'));
+      }
+      if (event.target.closest('.mobile-drawer .nav-link')) {
+        document.getElementById('mobile-drawer').classList.remove('open');
+      }
+    });
+    document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+      document.getElementById('mobile-drawer').classList.toggle('open');
+    });
+    setLanguage(currentLanguage);
+  </script>
+</body>
+</html>
