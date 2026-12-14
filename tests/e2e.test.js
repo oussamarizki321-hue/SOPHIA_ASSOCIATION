@@ -68,6 +68,9 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const styles = fs.readFileSync(path.resolve(__dirname, '../public/css/styles.css'), 'utf8');
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
     assert.match(styles, /\.nav-links,\s*\.nav-actions \.desktop-only \{\s*display: none !important;/);
+    assert.match(styles, /\.grid-4,\s*\.grid-3,\s*\.grid-2 \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+    assert.match(styles, /\.hero-bg-layer \{\s*background-size: contain;/);
+    assert.match(styles, /\[dir="rtl"\] \.hero-bg-layer,\s*\[dir="ltr"\] \.hero-bg-layer \{ background-position: center center; \}/);
   });
 
   it('loads bootstrap data from database', async () => {

@@ -1057,7 +1057,8 @@ th {
   .nav-links,
   .nav-actions .desktop-only { display: none !important; }
   .mobile-menu-btn { display: inline-flex; }
-  .grid-4, .grid-3, .grid-2, .footer-grid { grid-template-columns: 1fr; }
+  .grid-4, .grid-3, .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-grid { grid-template-columns: 1fr; }
   .grid-4, .grid-3, .grid-2 { gap: 16px; }
   .navbar-inner { gap: 8px; }
   .brand { min-width: 0; flex-shrink: 1; gap: 8px; }
@@ -1069,8 +1070,11 @@ th {
   .lang-btn { padding: 6px 8px; }
   .mobile-menu-btn { padding: 7px 10px; }
   .hero { min-height: 460px; padding: 36px 0 0; background-position: center; }
-  [dir="rtl"] .hero-bg-layer { background-position: right center; }
-  [dir="ltr"] .hero-bg-layer { background-position: left center; }
+  .hero-bg-layer {
+    background-size: contain;
+  }
+  [dir="rtl"] .hero-bg-layer,
+  [dir="ltr"] .hero-bg-layer { background-position: center center; }
   .hero::before { background: rgba(9, 17, 56, 0.72); }
   .hero-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-stat { border-inline-end: none; font-size: 0.8rem; }
@@ -1096,7 +1100,7 @@ th {
   .hero-cta .btn { padding: 11px 16px; }
   .dash-sidebar { padding: 10px; }
   .dash-nav-btn { padding: 10px 12px; font-size: 0.84rem; }
-  .stat-grid { grid-template-columns: minmax(0, 1fr); }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .faq-q { padding: 16px; }
   .faq-a { padding: 0 16px 16px; }
   .toast-container { inset-inline: 12px; bottom: 12px; }
