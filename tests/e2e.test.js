@@ -56,13 +56,28 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(roundLogo.status, 200);
     assert.match(roundLogo.headers.get('content-type'), /image\/svg\+xml/);
     assert.match(await roundLogo.text(), /clipPath/);
+    for (const size of [16, 32, 48, 180]) {
+      const icon = await fetch(`${baseUrl}/images/favicon-sofia-${size}.png`);
+      assert.equal(icon.status, 200);
+      assert.match(icon.headers.get('content-type'), /image\/png/);
+      const png = new Uint8Array(await icon.arrayBuffer());
+      assert.deepEqual(Array.from(png.slice(0, 8)), [137, 80, 78, 71, 13, 10, 26, 10]);
+    }
+    const ico = await fetch(`${baseUrl}/images/favicon-sofia.ico`);
+    assert.equal(ico.status, 200);
+    const icoHeader = new Uint8Array(await ico.arrayBuffer()).slice(0, 6);
+    assert.deepEqual(Array.from(icoHeader), [0, 0, 1, 0, 3, 0]);
 
     const offlineIndex = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     assert.match(offlineIndex, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
     assert.match(offlineIndex, /images\/sophia-logo-round\.svg/);
+    assert.match(offlineIndex, /favicon-sofia\.ico\?v=2/);
     assert.doesNotMatch(offlineIndex, /type="module"/);
+    const appIndex = fs.readFileSync(path.resolve(__dirname, '../public/index.html'), 'utf8');
+    assert.match(appIndex, /favicon-sofia-32\.png\?v=2/);
+    assert.match(appIndex, /favicon-sofia\.ico\?v=2/);
 
     const publicJsFiles = ['app.js', 'home.js', 'components.js', 'admin.js', 'student.js', 'i18n.js', 'api.js'];
     for (const f of publicJsFiles) {
@@ -73,9 +88,10 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const styles = fs.readFileSync(path.resolve(__dirname, '../public/css/styles.css'), 'utf8');
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
     assert.match(styles, /\.nav-links,\s*\.nav-actions \.desktop-only \{\s*display: none !important;/);
+    assert.match(styles, /\.nav-links > \.nav-link \{[\s\S]*?border-radius: 9px;/);
     assert.match(styles, /\.grid-4,\s*\.grid-3,\s*\.grid-2 \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
-    assert.match(styles, /\.hero-bg-layer \{\s*background-size: contain;/);
-    assert.match(styles, /\[dir="rtl"\] \.hero-bg-layer,\s*\[dir="ltr"\] \.hero-bg-layer \{ background-position: center center; \}/);
+    assert.match(styles, /aspect-ratio: 16 \/ 9;/);
+    assert.match(styles, /background-size: contain;/);
   });
 
   it('loads bootstrap data from database', async () => {
