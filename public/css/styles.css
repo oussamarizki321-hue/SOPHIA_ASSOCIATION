@@ -1225,6 +1225,20 @@ th {
   .grid-4, .grid-3, .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: 1fr; }
   .grid-4, .grid-3, .grid-2 { gap: 16px; }
+  .course-grid .card-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .course-grid .card-footer .btn {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 8px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .navbar-inner { gap: 8px; }
   .brand { min-width: 0; flex-shrink: 1; gap: 8px; }
   .brand-text { min-width: 0; }

@@ -223,7 +223,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
               )
               .join('')}
           </div>
-          <div class="grid-2">
+          <div class="grid-2 course-grid">
             ${filteredCourses
               .map(
                 (c) => `
