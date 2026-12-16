@@ -272,7 +272,7 @@ function seedInitialData(database) {
   // 2. Seed Website Settings
   const defaultSettings = {
     site_name: 'SOFIA LANGUAGES',
-    logo_url: '/images/sophia-logo.jpg',
+    logo_url: '/images/sophia-logo-round.svg',
     hero_image_url: '/images/hero-banner.jpg',
     hero_title_en: 'Sofia Association — Academic Support & Foreign Languages',
     hero_title_fr: 'Association Sofia — Soutien Scolaire & Langues Étrangères',
@@ -315,8 +315,8 @@ function seedInitialData(database) {
     insertSetting.run(k, String(v));
   }
   database
-    .prepare("UPDATE website_settings SET value = ? WHERE key = 'logo_url' AND value = ?")
-    .run(defaultSettings.logo_url, '/images/sofia-logo.jpg');
+    .prepare("UPDATE website_settings SET value = ? WHERE key = 'logo_url' AND value IN (?, ?)")
+    .run(defaultSettings.logo_url, '/images/sofia-logo.jpg', '/images/sophia-logo.jpg');
 
   // 3. Seed Languages if empty
   const langCount = database.prepare('SELECT COUNT(*) AS count FROM languages').get().count;

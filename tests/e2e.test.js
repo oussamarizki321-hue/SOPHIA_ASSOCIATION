@@ -52,11 +52,16 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const favicon = await fetch(`${baseUrl}/images/sophia-logo.jpg`);
     assert.equal(favicon.status, 200);
     assert.match(favicon.headers.get('content-type'), /image\/jpeg/);
+    const roundLogo = await fetch(`${baseUrl}/images/sophia-logo-round.svg`);
+    assert.equal(roundLogo.status, 200);
+    assert.match(roundLogo.headers.get('content-type'), /image\/svg\+xml/);
+    assert.match(await roundLogo.text(), /clipPath/);
 
     const offlineIndex = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     assert.match(offlineIndex, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
+    assert.match(offlineIndex, /images\/sophia-logo-round\.svg/);
     assert.doesNotMatch(offlineIndex, /type="module"/);
 
     const publicJsFiles = ['app.js', 'home.js', 'components.js', 'admin.js', 'student.js', 'i18n.js', 'api.js'];
@@ -82,6 +87,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(data.recorded_lessons.length, 5);
     assert.equal(data.live_lessons.length, 3);
     assert.equal(data.settings.site_name, 'SOFIA LANGUAGES');
+    assert.equal(data.settings.logo_url, '/images/sophia-logo-round.svg');
   });
 
   it('rejects invalid admin access code and protects admin routes', async () => {

@@ -14,7 +14,11 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
   const { settings, auth } = bootstrap;
   const currentLang = getLang();
   const siteName = settings.site_name || 'SOFIA LANGUAGES';
-  const logoUrl = settings.logo_url || '/images/sophia-logo.jpg';
+  const defaultLogo = '/images/sophia-logo-round.svg';
+  const logoUrl =
+    !settings.logo_url || settings.logo_url === '/images/sophia-logo.jpg'
+      ? defaultLogo
+      : settings.logo_url;
 
   const authButtons = auth.authenticated
     ? `
@@ -437,7 +441,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
         <div class="footer-grid">
           <div>
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-              <img src="${escapeHtml(settings.logo_url || '/images/sophia-logo.jpg')}" alt="${escapeHtml(settings.site_name || 'SOFIA LANGUAGES')}" class="footer-logo" />
+              <img src="${escapeHtml(!settings.logo_url || settings.logo_url === '/images/sophia-logo.jpg' ? '/images/sophia-logo-round.svg' : settings.logo_url)}" alt="${escapeHtml(settings.site_name || 'SOFIA LANGUAGES')}" class="footer-logo" />
               <h4 style="margin:0;color:#fff;font-size:1.15rem;">${escapeHtml(settings.site_name || 'SOFIA LANGUAGES')}</h4>
             </div>
             <p style="margin:0;font-size:0.9rem;">${escapeHtml(pickField(settings, 'about_text'))}</p>

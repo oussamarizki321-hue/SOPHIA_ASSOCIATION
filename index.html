@@ -16,7 +16,7 @@
     document.getElementById('site-styles').href = window.sofiaAssetBase + 'css/styles.css';
   </script>
   <style>
-    .brand-logo, .footer-logo { object-fit: contain; }
+    .brand-logo, .footer-logo { object-fit: cover; }
     .faq-item .faq-q { width: 100%; text-align: start; }
     .lesson-course { margin: 0; color: var(--purple); font-size: 0.84rem; font-weight: 700; }
     .live-details, .contact-details, .footer-links { display: flex; flex-direction: column; gap: 8px; }
@@ -548,7 +548,7 @@
     }
 
     document.querySelectorAll('.site-logo').forEach((image) => {
-    image.src = window.sofiaAssetBase + 'images/sophia-logo.jpg';
+    image.src = window.sofiaAssetBase + 'images/sophia-logo-round.svg';
     });
 
     document.querySelectorAll('[data-language]').forEach((button) => {
