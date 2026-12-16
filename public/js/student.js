@@ -216,6 +216,26 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
         </table>
       </div>
     `;
+  } else if (activeTab === 'resources') {
+    const resources = (bootstrap.resources || []).filter((r) => r.is_unlocked && r.url);
+    tabContent = `
+      <h2 style="margin-top:0">📁 الموارد التعليمية</h2>
+      <div class="grid-3">
+        ${resources.map((resource) => `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge badge-level">${resource.resource_type === 'video' ? '🎬' : resource.resource_type === 'image' ? '🖼️' : resource.resource_type === 'file' ? '📄' : '🔗'} ${escapeHtml(resource.resource_type)}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(pickField(resource, 'title'))}</h3>
+            <p style="font-size:.82rem;color:var(--purple);font-weight:700;margin:0">${escapeHtml(pickField(resource, 'course_title'))}</p>
+            <p class="card-desc">${escapeHtml(pickField(resource, 'description'))}</p>
+            <div class="card-footer">
+              <a class="btn btn-primary btn-sm" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener" ${resource.resource_type === 'file' && resource.is_downloadable ? 'download' : ''}>${resource.resource_type === 'file' ? 'تنزيل / فتح' : 'فتح'}</a>
+            </div>
+          </article>
+        `).join('') || '<div class="alert-info" style="grid-column:1/-1">لا توجد موارد متاحة لدوراتك حالياً.</div>'}
+      </div>
+    `;
   } else if (activeTab === 'profile') {
     tabContent = `
       <h2 style="margin-top:0">👤 ${escapeHtml(t('stu_profile_title'))}</h2>
@@ -260,6 +280,7 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
         </div>
         <button class="dash-nav-btn ${activeTab === 'courses' ? 'active' : ''}" data-student-tab="courses">📚 ${escapeHtml(t('stu_tab_courses'))}</button>
         <button class="dash-nav-btn ${activeTab === 'bookings' ? 'active' : ''}" data-student-tab="bookings">📅 ${escapeHtml(t('stu_tab_bookings'))}</button>
+        <button class="dash-nav-btn ${activeTab === 'resources' ? 'active' : ''}" data-student-tab="resources">📁 الموارد التعليمية</button>
         <button class="dash-nav-btn ${activeTab === 'certificates' ? 'active' : ''}" data-student-tab="certificates">🏆 ${escapeHtml(t('stu_tab_certs'))}</button>
         <button class="dash-nav-btn ${activeTab === 'profile' ? 'active' : ''}" data-student-tab="profile">👤 ${escapeHtml(t('stu_tab_profile'))}</button>
         <button class="dash-nav-btn" id="dash-back-home">🏠 ${escapeHtml(t('back_to_site'))}</button>
@@ -384,20 +405,37 @@ export function bindStudentEvents({ bootstrap, onTabChange, onRefresh, onNavigat
 
   document.querySelectorAll('[data-cancel-booking]').forEach((btn) => {
     btn.onclick = async () => {
-      await api(`/api/student/bookings/${Number(btn.getAttribute('data-cancel-booking'))}/cancel`, {
-        method: 'POST',
-      });
-      showToast(t('toast_booking_cancelled'), 'info');
-      onRefresh();
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        await api(`/api/student/bookings/${Number(btn.getAttribute('data-cancel-booking'))}/cancel`, {
+          method: 'POST',
+        });
+        showToast(t('toast_booking_cancelled'), 'info');
+        onRefresh();
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.disabled = false;
+      }
     };
   });
 
   document.getElementById('student-profile-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const payload = Object.fromEntries(new FormData(e.target).entries());
-    if (!payload.password) delete payload.password;
-    await api('/api/student/profile', { method: 'PUT', body: payload });
-    showToast(t('toast_profile_updated'), 'success');
-    onRefresh();
+    const submit = e.submitter || e.target.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    submit.textContent = 'جاري الحفظ...';
+    try {
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      if (!payload.password) delete payload.password;
+      await api('/api/student/profile', { method: 'PUT', body: payload });
+      showToast(t('toast_profile_updated'), 'success');
+      onRefresh();
+    } catch (err) {
+      showToast(err.message, 'error');
+      submit.disabled = false;
+      submit.textContent = 'حفظ';
+    }
   });
 }

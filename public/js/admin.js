@@ -14,6 +14,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
         <div class="stat-card"><div class="stat-value">${stats.total_languages}</div><div class="stat-label">${escapeHtml(t('adm_stat_langs'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_courses}</div><div class="stat-label">${escapeHtml(t('adm_stat_courses'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_recorded_lessons}</div><div class="stat-label">${escapeHtml(t('adm_stat_recorded'))}</div></div>
+        <div class="stat-card"><div class="stat-value">${stats.total_resources || 0}</div><div class="stat-label">الموارد التعليمية</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_live_lessons}</div><div class="stat-label">${escapeHtml(t('adm_stat_live'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_bookings}</div><div class="stat-label">${escapeHtml(t('adm_stat_bookings'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.confirmed_revenue_mad} ${escapeHtml(t('currency_mad'))}</div><div class="stat-label">${escapeHtml(t('adm_stat_revenue'))}</div></div>
@@ -221,6 +222,33 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
             `
               )
               .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else if (activeTab === 'resources') {
+    const { resources } = await api('/api/admin/resources');
+    content = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap;">
+        <h2 style="margin:0">📁 الموارد التعليمية</h2>
+        <button class="btn btn-primary btn-sm" id="admin-add-resource-btn">+ إضافة مورد</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>العنوان</th><th>الدورة</th><th>النوع</th><th>الصلاحية</th><th>الإجراءات</th></tr></thead>
+          <tbody>
+            ${resources.map((r) => `
+              <tr>
+                <td><strong>${escapeHtml(pickField(r, 'title'))}</strong><div style="font-size:.78rem;color:var(--text-muted)">${escapeHtml(pickField(r, 'description'))}</div></td>
+                <td>${escapeHtml(r.course_title_en)}${r.lesson_title_en ? `<div style="font-size:.78rem">${escapeHtml(r.lesson_title_en)}</div>` : ''}</td>
+                <td><span class="badge">${escapeHtml(r.resource_type)}</span></td>
+                <td>${r.access_mode === 'enrolled_only' ? 'المشتركون فقط' : 'عام / مشترك'}</td>
+                <td><div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-outline btn-sm" data-edit-resource="${r.id}">${escapeHtml(t('btn_edit'))}</button>
+                  <button class="btn btn-danger btn-sm" data-del-resource="${r.id}">${escapeHtml(t('btn_delete'))}</button>
+                </div></td>
+              </tr>
+            `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">لا توجد موارد بعد</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -460,6 +488,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
         <button class="dash-nav-btn ${activeTab === 'languages' ? 'active' : ''}" data-admin-tab="languages">🌍 ${escapeHtml(t('adm_tab_languages'))}</button>
         <button class="dash-nav-btn ${activeTab === 'courses' ? 'active' : ''}" data-admin-tab="courses">📚 ${escapeHtml(t('adm_tab_courses'))}</button>
         <button class="dash-nav-btn ${activeTab === 'recorded' ? 'active' : ''}" data-admin-tab="recorded">🎬 ${escapeHtml(t('adm_tab_recorded'))}</button>
+        <button class="dash-nav-btn ${activeTab === 'resources' ? 'active' : ''}" data-admin-tab="resources">📁 الموارد التعليمية</button>
         <button class="dash-nav-btn ${activeTab === 'live' ? 'active' : ''}" data-admin-tab="live">🎥 ${escapeHtml(t('adm_tab_live'))}</button>
         <button class="dash-nav-btn ${activeTab === 'bookings' ? 'active' : ''}" data-admin-tab="bookings">📅 ${escapeHtml(t('adm_tab_bookings'))}</button>
         <button class="dash-nav-btn ${activeTab === 'tests' ? 'active' : ''}" data-admin-tab="tests">📝 ${escapeHtml(t('adm_tab_tests'))}</button>
@@ -743,21 +772,38 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       if (!file) return;
       const fd = new FormData();
       fd.append('file', file);
-      const res = await api('/api/admin/upload', { method: 'POST', body: fd });
-      document.getElementById('adm-video-url').value = res.url;
-      showToast(t('toast_saved_synced'), 'success');
+      e.target.disabled = true;
+      try {
+        const res = await api('/api/admin/upload', { method: 'POST', body: fd });
+        document.getElementById('adm-video-url').value = res.url;
+        showToast(t('toast_saved_synced'), 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        e.target.disabled = false;
+      }
     };
     document.getElementById('adm-lesson-form').onsubmit = async (e) => {
       e.preventDefault();
-      const body = Object.fromEntries(new FormData(e.target).entries());
-      body.is_published = e.target.is_published.checked ? 1 : 0;
-      await api(lesson ? `/api/admin/recorded-lessons/${lesson.id}` : '/api/admin/recorded-lessons', {
-        method: lesson ? 'PUT' : 'POST',
-        body,
-      });
-      closeModal();
-      showToast(t('toast_saved_synced'), 'success');
-      onRefresh();
+      const submit = e.submitter || e.target.querySelector('button[type="submit"]');
+      if (submit.disabled) return;
+      submit.disabled = true;
+      submit.textContent = 'جاري الحفظ...';
+      try {
+        const body = Object.fromEntries(new FormData(e.target).entries());
+        body.is_published = e.target.is_published.checked ? 1 : 0;
+        await api(lesson ? `/api/admin/recorded-lessons/${lesson.id}` : '/api/admin/recorded-lessons', {
+          method: lesson ? 'PUT' : 'POST',
+          body,
+        });
+        closeModal();
+        showToast(t('toast_saved_synced'), 'success');
+        onRefresh();
+      } catch (err) {
+        showToast(err.message, 'error');
+        submit.disabled = false;
+        submit.textContent = 'حفظ';
+      }
     };
   };
 
@@ -774,6 +820,133 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       await api(`/api/admin/recorded-lessons/${Number(btn.getAttribute('data-del-lesson'))}`, { method: 'DELETE' });
       showToast(t('toast_saved_synced'), 'info');
       onRefresh();
+    };
+  });
+
+  const openResourceForm = async (resource = null) => {
+    const [{ courses }, { recorded_lessons }] = await Promise.all([
+      api('/api/admin/courses'),
+      api('/api/admin/recorded-lessons'),
+    ]);
+    openModal(
+      resource ? 'تعديل المورد التعليمي' : 'إضافة مورد تعليمي',
+      `<form id="adm-resource-form">
+        <div class="grid-2">
+          <div class="form-group"><label>الدورة</label>
+            <select name="course_id" id="adm-resource-course" class="form-control" required>
+              ${courses.map((c) => `<option value="${c.id}" ${resource?.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.title_en)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>الدرس المرتبط (اختياري)</label>
+            <select name="lesson_id" id="adm-resource-lesson" class="form-control">
+              <option value="">بدون درس محدد</option>
+              ${recorded_lessons.map((l) => `<option value="${l.id}" ${resource?.lesson_id === l.id ? 'selected' : ''}>${escapeHtml(l.title_en)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label>العنوان (EN)</label><input name="title_en" class="form-control" value="${escapeHtml(resource?.title_en || '')}" required /></div>
+          <div class="form-group"><label>العنوان (FR)</label><input name="title_fr" class="form-control" value="${escapeHtml(resource?.title_fr || '')}" /></div>
+          <div class="form-group"><label>العنوان (AR)</label><input name="title_ar" class="form-control" value="${escapeHtml(resource?.title_ar || '')}" /></div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label>الوصف (EN)</label><textarea name="description_en" class="form-control" rows="2">${escapeHtml(resource?.description_en || '')}</textarea></div>
+          <div class="form-group"><label>الوصف (FR)</label><textarea name="description_fr" class="form-control" rows="2">${escapeHtml(resource?.description_fr || '')}</textarea></div>
+          <div class="form-group"><label>الوصف (AR)</label><textarea name="description_ar" class="form-control" rows="2">${escapeHtml(resource?.description_ar || '')}</textarea></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>نوع المورد</label>
+            <select name="resource_type" class="form-control">
+              ${['link','image','file','video'].map((type) => `<option value="${type}" ${resource?.resource_type === type ? 'selected' : ''}>${type}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>الصلاحية</label>
+            <select name="access_mode" class="form-control">
+              <option value="public_or_enrolled" ${resource?.access_mode !== 'enrolled_only' ? 'selected' : ''}>عام / مشترك</option>
+              <option value="enrolled_only" ${resource?.access_mode === 'enrolled_only' ? 'selected' : ''}>المشتركون في الدورة فقط</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>الرابط الخارجي أو رابط المورد</label><input name="url" id="adm-resource-url" class="form-control" value="${escapeHtml(resource?.url || '')}" /></div>
+          <div class="form-group"><label>رفع صورة أو ملف أو فيديو</label><input type="file" id="adm-resource-file" class="form-control" accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip" /></div>
+        </div>
+        <div class="grid-2">
+          <label><input type="checkbox" name="is_downloadable" ${resource ? (resource.is_downloadable ? 'checked' : '') : 'checked'} /> يسمح بالتنزيل</label>
+          <label><input type="checkbox" name="is_published" ${resource ? (resource.is_published ? 'checked' : '') : 'checked'} /> منشور</label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px">${escapeHtml(t('btn_save'))}</button>
+      </form>`,
+      { large: true }
+    );
+
+    document.getElementById('adm-resource-file').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const submit = document.querySelector('#adm-resource-form button[type="submit"]');
+      if (submit) { submit.disabled = true; submit.textContent = 'جاري الرفع...'; }
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await api('/api/admin/upload', { method: 'POST', body: fd });
+        document.getElementById('adm-resource-url').value = res.url;
+        const typeSelect = document.querySelector('#adm-resource-form [name="resource_type"]');
+        typeSelect.value = file.type.startsWith('video/') ? 'video' : file.type.startsWith('image/') ? 'image' : 'file';
+        showToast('تم رفع الملف بنجاح', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        if (submit) { submit.disabled = false; submit.textContent = 'حفظ'; }
+      }
+    };
+
+    document.getElementById('adm-resource-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const submit = e.submitter || e.target.querySelector('button[type="submit"]');
+      if (submit.disabled) return;
+      submit.disabled = true;
+      submit.textContent = 'جاري الحفظ...';
+      try {
+        const body = Object.fromEntries(new FormData(e.target).entries());
+        body.lesson_id = body.lesson_id ? Number(body.lesson_id) : null;
+        body.course_id = Number(body.course_id);
+        body.is_downloadable = e.target.is_downloadable.checked;
+        body.is_published = e.target.is_published.checked;
+        await api(resource ? `/api/admin/resources/${resource.id}` : '/api/admin/resources', {
+          method: resource ? 'PUT' : 'POST',
+          body,
+        });
+        closeModal();
+        showToast(t('toast_saved_synced'), 'success');
+        onRefresh();
+      } catch (err) {
+        showToast(err.message, 'error');
+        submit.disabled = false;
+        submit.textContent = 'حفظ';
+      }
+    };
+  };
+
+  document.getElementById('admin-add-resource-btn')?.addEventListener('click', () => openResourceForm());
+  document.querySelectorAll('[data-edit-resource]').forEach((btn) => {
+    btn.onclick = async () => {
+      const { resources } = await api('/api/admin/resources');
+      const resource = resources.find((r) => r.id === Number(btn.getAttribute('data-edit-resource')));
+      if (resource) openResourceForm(resource);
+    };
+  });
+  document.querySelectorAll('[data-del-resource]').forEach((btn) => {
+    btn.onclick = async () => {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        await api(`/api/admin/resources/${Number(btn.getAttribute('data-del-resource'))}`, { method: 'DELETE' });
+        showToast(t('toast_saved_synced'), 'info');
+        onRefresh();
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.disabled = false;
+      }
     };
   });
 

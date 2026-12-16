@@ -111,6 +111,26 @@ function initSchema(database) {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS educational_resources (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+      lesson_id INTEGER REFERENCES recorded_lessons(id) ON DELETE SET NULL,
+      title_en TEXT NOT NULL,
+      title_fr TEXT NOT NULL,
+      title_ar TEXT NOT NULL,
+      description_en TEXT DEFAULT '',
+      description_fr TEXT DEFAULT '',
+      description_ar TEXT DEFAULT '',
+      resource_type TEXT NOT NULL DEFAULT 'link' CHECK(resource_type IN ('link', 'image', 'file', 'video')),
+      url TEXT NOT NULL DEFAULT '',
+      is_downloadable INTEGER NOT NULL DEFAULT 1,
+      is_published INTEGER NOT NULL DEFAULT 1,
+      access_mode TEXT NOT NULL DEFAULT 'public_or_enrolled' CHECK(access_mode IN ('public_or_enrolled', 'enrolled_only')),
+      sort_order INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS live_lessons (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       language_id INTEGER NOT NULL REFERENCES languages(id) ON DELETE CASCADE,

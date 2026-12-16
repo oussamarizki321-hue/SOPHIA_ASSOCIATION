@@ -127,6 +127,39 @@ router.get('/public/bootstrap', (req, res) => {
     )
     .all();
 
+  const rawResources = db
+    .prepare(
+      `SELECT er.*, c.title_en AS course_title_en, c.title_fr AS course_title_fr, c.title_ar AS course_title_ar,
+              c.pricing_type AS course_pricing_type, rl.title_en AS lesson_title_en
+       FROM educational_resources er
+       JOIN courses c ON c.id = er.course_id
+       JOIN languages l ON l.id = c.language_id
+       LEFT JOIN recorded_lessons rl ON rl.id = er.lesson_id
+       WHERE er.is_published = 1 AND c.is_published = 1 AND l.is_published = 1
+       ORDER BY er.course_id ASC, er.sort_order ASC, er.id ASC`
+    )
+    .all();
+
+  const resources = rawResources
+    .map((resource) => {
+      let unlocked = isAdmin || resource.access_mode === 'public_or_enrolled';
+      if (studentId) {
+        const enrolled = db
+          .prepare('SELECT id FROM enrollments WHERE student_id = ? AND course_id = ?')
+          .get(studentId, resource.course_id);
+        if (resource.access_mode === 'enrolled_only') unlocked = Boolean(enrolled);
+        else if (resource.course_pricing_type === 'PAID') {
+          unlocked = Boolean(enrolled) || hasConfirmedPayment(db, studentId, 'course', resource.course_id);
+        }
+      }
+      return {
+        ...resource,
+        url: unlocked ? resource.url : '',
+        is_unlocked: unlocked,
+      };
+    })
+    .filter((resource) => isAdmin || resource.is_unlocked || resource.access_mode !== 'enrolled_only');
+
   res.json({
     settings,
     languages,
@@ -134,6 +167,7 @@ router.get('/public/bootstrap', (req, res) => {
     recorded_lessons,
     live_lessons,
     tests,
+    resources,
     auth: req.auth
       ? { authenticated: true, role: req.auth.role, user: req.auth.user }
       : { authenticated: false, role: null, user: null },

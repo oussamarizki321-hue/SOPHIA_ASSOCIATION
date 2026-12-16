@@ -46,6 +46,7 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
           <a href="#languages" class="nav-link" data-scroll="languages">${escapeHtml(t('nav_languages'))}</a>
           <a href="#courses" class="nav-link" data-scroll="courses">${escapeHtml(t('nav_courses'))}</a>
           <a href="#recorded" class="nav-link" data-scroll="recorded">${escapeHtml(t('nav_recorded'))}</a>
+          <a href="#resources" class="nav-link" data-scroll="resources">الموارد التعليمية</a>
           <a href="#live" class="nav-link" data-scroll="live">${escapeHtml(t('nav_live'))}</a>
           <a href="#contact" class="nav-link" data-scroll="contact">${escapeHtml(t('nav_contact'))}</a>
         </nav>
@@ -56,6 +57,9 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
             <button class="lang-btn ${currentLang === 'fr' ? 'active' : ''}" data-set-lang="fr">FR</button>
             <button class="lang-btn ${currentLang === 'en' ? 'active' : ''}" data-set-lang="en">EN</button>
           </div>
+          <button class="theme-toggle" data-theme-toggle aria-label="${typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}">
+            ${typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'}
+          </button>
           <div class="desktop-only">
             ${authButtons}
           </div>
@@ -68,6 +72,7 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
         <a href="#languages" class="nav-link" data-scroll="languages">${escapeHtml(t('nav_languages'))}</a>
         <a href="#courses" class="nav-link" data-scroll="courses">${escapeHtml(t('nav_courses'))}</a>
         <a href="#recorded" class="nav-link" data-scroll="recorded">${escapeHtml(t('nav_recorded'))}</a>
+        <a href="#resources" class="nav-link" data-scroll="resources">الموارد التعليمية</a>
         <a href="#live" class="nav-link" data-scroll="live">${escapeHtml(t('nav_live'))}</a>
         <a href="#contact" class="nav-link" data-scroll="contact">${escapeHtml(t('nav_contact'))}</a>
         <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
@@ -79,7 +84,7 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
 }
 
 export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage, onRefresh }) {
-  const { settings, languages, courses, recorded_lessons, live_lessons, auth } = bootstrap;
+  const { settings, languages, courses, recorded_lessons, live_lessons, resources = [], auth } = bootstrap;
   const customJson = settings.custom_translations_json || '{}';
 
   const filteredCourses = selectedLanguageId
@@ -231,6 +236,36 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
             `
               )
               .join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- EDUCATIONAL RESOURCES -->
+      <section class="section section-alt" id="resources">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">مكتبة التعلم</span>
+            <h2>الموارد التعليمية</h2>
+            <p>روابط وصور وملفات مرتبطة بالدورات والدروس.</p>
+          </div>
+          <div class="grid-3">
+            ${resources
+              .map((resource) => `
+                <article class="card">
+                  <div class="card-top">
+                    <span class="badge badge-level">${resource.resource_type === 'video' ? '🎬' : resource.resource_type === 'image' ? '🖼️' : resource.resource_type === 'file' ? '📄' : '🔗'} ${escapeHtml(resource.resource_type)}</span>
+                  </div>
+                  <h3 class="card-title">${escapeHtml(pickField(resource, 'title'))}</h3>
+                  <p style="font-size:.82rem;color:var(--purple);font-weight:700;margin:0">${escapeHtml(pickField(resource, 'course_title'))}</p>
+                  <p class="card-desc">${escapeHtml(pickField(resource, 'description'))}</p>
+                  <div class="card-footer">
+                    ${resource.is_unlocked && resource.url
+                      ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener" ${resource.resource_type === 'file' && resource.is_downloadable ? 'download' : ''}>${resource.resource_type === 'file' ? 'تنزيل / فتح' : 'فتح المورد'}</a>`
+                      : `<span class="badge badge-paid">يتطلب صلاحية الدورة</span>`}
+                  </div>
+                </article>
+              `)
+              .join('') || '<div class="alert-info" style="grid-column:1/-1">لا توجد موارد منشورة حالياً.</div>'}
           </div>
         </div>
       </section>

@@ -133,6 +133,39 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(boot.settings.site_name, 'SOFIA ACADEMY');
     assert.equal(boot.settings.whatsapp_number, '212611223344');
 
+    // Create, expose, edit, and delete an educational resource through the real database
+    const courseId = boot.courses[0].id;
+    const addResource = await fetch(`${baseUrl}/api/admin/resources`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        course_id: courseId,
+        title_en: 'Test PDF',
+        title_fr: 'Test PDF',
+        title_ar: 'ملف تجريبي',
+        resource_type: 'file',
+        url: 'https://example.com/test.pdf',
+        is_downloadable: true,
+        is_published: true,
+        access_mode: 'public_or_enrolled',
+      }),
+    });
+    assert.equal(addResource.status, 201);
+    const resourceId = (await addResource.json()).id;
+    const resourceBoot = await (await fetch(`${baseUrl}/api/public/bootstrap`)).json();
+    assert.ok(resourceBoot.resources.some((r) => r.id === resourceId));
+
+    const editResource = await fetch(`${baseUrl}/api/admin/resources/${resourceId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ title_en: 'Updated Test PDF', access_mode: 'enrolled_only' }),
+    });
+    assert.equal(editResource.status, 200);
+    await fetch(`${baseUrl}/api/admin/resources/${resourceId}`, {
+      method: 'DELETE',
+      headers: { Cookie: adminCookie },
+    });
+
     // Revert site name back to SOFIA LANGUAGES and remove test language
     await fetch(`${baseUrl}/api/admin/settings`, {
       method: 'PUT',

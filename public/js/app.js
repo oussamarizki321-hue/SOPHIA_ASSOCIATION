@@ -15,6 +15,15 @@ const state = {
   logoTimer: null,
 };
 
+function applySavedTheme() {
+  const saved = localStorage.getItem('sofia-theme');
+  const theme = saved === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  return theme;
+}
+
+applySavedTheme();
+
 function navigate(path) {
   state.route = path;
   if (window.location.pathname !== path) {
@@ -52,6 +61,18 @@ function handleLogoTrigger() {
 
 function bindGlobalNavbarEvents() {
   document.getElementById('sofia-brand-trigger')?.addEventListener('click', handleLogoTrigger);
+
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('sofia-theme', next);
+      document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        toggle.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      });
+    };
+  });
 
   document.querySelectorAll('[data-set-lang]').forEach((btn) => {
     btn.onclick = () => {

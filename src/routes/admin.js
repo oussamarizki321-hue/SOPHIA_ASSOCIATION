@@ -14,8 +14,9 @@ router.use(requireAdmin);
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const isVideo = file.mimetype.startsWith('video/');
+    const isImage = file.mimetype.startsWith('image/');
     const baseUploads = process.env.VERCEL ? '/tmp/uploads' : path.resolve(process.cwd(), 'uploads');
-    const dir = path.resolve(baseUploads, isVideo ? 'videos' : 'images');
+    const dir = path.resolve(baseUploads, isVideo ? 'videos' : isImage ? 'images' : 'files');
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
@@ -36,7 +37,9 @@ router.post('/upload', upload.single('file'), (req, res) => {
     return res.status(400).json({ error: 'No file uploaded' });
   }
   const isVideo = req.file.mimetype.startsWith('video/');
-  const url = `/uploads/${isVideo ? 'videos' : 'images'}/${req.file.filename}`;
+  const isImage = req.file.mimetype.startsWith('image/');
+  const folder = isVideo ? 'videos' : isImage ? 'images' : 'files';
+  const url = `/uploads/${folder}/${req.file.filename}`;
   res.json({ ok: true, url, filename: req.file.filename, mimetype: req.file.mimetype });
 });
 
@@ -48,6 +51,7 @@ router.get('/overview', (req, res) => {
     total_languages: db.prepare('SELECT COUNT(*) AS c FROM languages').get().c,
     total_courses: db.prepare('SELECT COUNT(*) AS c FROM courses').get().c,
     total_recorded_lessons: db.prepare('SELECT COUNT(*) AS c FROM recorded_lessons').get().c,
+    total_resources: db.prepare('SELECT COUNT(*) AS c FROM educational_resources').get().c,
     total_live_lessons: db.prepare('SELECT COUNT(*) AS c FROM live_lessons').get().c,
     total_bookings: db.prepare('SELECT COUNT(*) AS c FROM bookings').get().c,
     confirmed_revenue_mad:
@@ -496,6 +500,97 @@ router.delete('/recorded-lessons/:id', (req, res) => {
   const db = getDb();
   db.prepare('DELETE FROM recorded_lessons WHERE id = ?').run(Number(req.params.id));
   broadcast('content-updated', { scope: 'recorded_lessons' });
+  res.json({ ok: true });
+});
+
+// ==================== EDUCATIONAL RESOURCES ====================
+router.get('/resources', (req, res) => {
+  const db = getDb();
+  const resources = db
+    .prepare(
+      `SELECT er.*, c.title_en AS course_title_en, rl.title_en AS lesson_title_en
+       FROM educational_resources er
+       JOIN courses c ON c.id = er.course_id
+       LEFT JOIN recorded_lessons rl ON rl.id = er.lesson_id
+       ORDER BY er.course_id ASC, er.sort_order ASC, er.id ASC`
+    )
+    .all();
+  res.json({ resources });
+});
+
+router.post('/resources', (req, res) => {
+  const b = req.body || {};
+  if (!b.course_id || !b.title_en) {
+    return res.status(400).json({ error: 'Course and English title are required' });
+  }
+  if (!b.url) return res.status(400).json({ error: 'Resource URL or uploaded file is required' });
+
+  const db = getDb();
+  const result = db
+    .prepare(
+      `INSERT INTO educational_resources
+       (course_id, lesson_id, title_en, title_fr, title_ar, description_en, description_fr, description_ar,
+        resource_type, url, is_downloadable, is_published, access_mode, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      Number(b.course_id),
+      b.lesson_id ? Number(b.lesson_id) : null,
+      String(b.title_en).trim(),
+      String(b.title_fr || b.title_en).trim(),
+      String(b.title_ar || b.title_en).trim(),
+      b.description_en || '',
+      b.description_fr || b.description_en || '',
+      b.description_ar || b.description_en || '',
+      ['link', 'image', 'file', 'video'].includes(b.resource_type) ? b.resource_type : 'link',
+      String(b.url).trim(),
+      b.is_downloadable === false || b.is_downloadable === 0 ? 0 : 1,
+      b.is_published === false || b.is_published === 0 ? 0 : 1,
+      b.access_mode === 'enrolled_only' ? 'enrolled_only' : 'public_or_enrolled',
+      Number(b.sort_order) || 1
+    );
+  broadcast('content-updated', { scope: 'resources' });
+  res.status(201).json({ ok: true, id: Number(result.lastInsertRowid) });
+});
+
+router.put('/resources/:id', (req, res) => {
+  const db = getDb();
+  const id = Number(req.params.id);
+  const existing = db.prepare('SELECT * FROM educational_resources WHERE id = ?').get(id);
+  if (!existing) return res.status(404).json({ error: 'Educational resource not found' });
+  const b = req.body || {};
+
+  db.prepare(
+    `UPDATE educational_resources SET
+       course_id = ?, lesson_id = ?, title_en = ?, title_fr = ?, title_ar = ?,
+       description_en = ?, description_fr = ?, description_ar = ?, resource_type = ?, url = ?,
+       is_downloadable = ?, is_published = ?, access_mode = ?, sort_order = ?, updated_at = datetime('now')
+     WHERE id = ?`
+  ).run(
+    b.course_id !== undefined ? Number(b.course_id) : existing.course_id,
+    b.lesson_id !== undefined ? (b.lesson_id ? Number(b.lesson_id) : null) : existing.lesson_id,
+    b.title_en ?? existing.title_en,
+    b.title_fr ?? existing.title_fr,
+    b.title_ar ?? existing.title_ar,
+    b.description_en ?? existing.description_en,
+    b.description_fr ?? existing.description_fr,
+    b.description_ar ?? existing.description_ar,
+    b.resource_type && ['link', 'image', 'file', 'video'].includes(b.resource_type) ? b.resource_type : existing.resource_type,
+    b.url ?? existing.url,
+    b.is_downloadable !== undefined ? (b.is_downloadable ? 1 : 0) : existing.is_downloadable,
+    b.is_published !== undefined ? (b.is_published ? 1 : 0) : existing.is_published,
+    b.access_mode ?? existing.access_mode,
+    b.sort_order !== undefined ? Number(b.sort_order) : existing.sort_order,
+    id
+  );
+  broadcast('content-updated', { scope: 'resources' });
+  res.json({ ok: true });
+});
+
+router.delete('/resources/:id', (req, res) => {
+  const db = getDb();
+  db.prepare('DELETE FROM educational_resources WHERE id = ?').run(Number(req.params.id));
+  broadcast('content-updated', { scope: 'resources' });
   res.json({ ok: true });
 });
 
