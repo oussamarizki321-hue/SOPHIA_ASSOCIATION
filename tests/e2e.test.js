@@ -63,6 +63,13 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
       Array.from(new Uint8Array(await mobileHero.arrayBuffer()).slice(0, 8)),
       [137, 80, 78, 71, 13, 10, 26, 10]
     );
+    const mobileHeroLtr = await fetch(`${baseUrl}/images/hero-mobile-poster-ltr.jpg`);
+    assert.equal(mobileHeroLtr.status, 200);
+    assert.match(mobileHeroLtr.headers.get('content-type'), /image\/jpeg/);
+    assert.deepEqual(
+      Array.from(new Uint8Array(await mobileHeroLtr.arrayBuffer()).slice(0, 3)),
+      [255, 216, 255]
+    );
     for (const size of [16, 32, 48, 180]) {
       const icon = await fetch(`${baseUrl}/images/favicon-sofia-${size}.png`);
       assert.equal(icon.status, 200);
@@ -105,6 +112,9 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(styles, /aspect-ratio: 16 \/ 9;/);
     assert.match(styles, /@media \(max-width: 600px\) \{[\s\S]*?aspect-ratio: 941 \/ 1672;[\s\S]*?hero-mobile-poster\.png/);
     assert.match(styles, /background-size: contain;/);
+    assert.match(styles, /\[dir="ltr"\]\s+\.hero-bg-layer \{\s*background-image: url\('\.\.\/images\/hero-mobile-poster-ltr\.jpg'\) !important;/);
+    assert.match(styles, /\[dir="ltr"\] \.hero-content-wrap \{\s*right: auto;\s*left: 4%;/);
+    assert.match(styles, /\.hero h1 \.hero-gold \{[\s\S]*?white-space: nowrap;/);
   });
 
   it('loads bootstrap data from database', async () => {

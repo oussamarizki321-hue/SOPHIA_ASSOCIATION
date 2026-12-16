@@ -1298,9 +1298,9 @@ th {
   }
   .hero-content-wrap {
     position: absolute;
-    top: 17%;
+    top: 14%;
     right: 4%;
-    width: 42%;
+    width: 46%;
     height: auto;
     max-width: none;
     margin: 0;
@@ -1309,6 +1309,14 @@ th {
   [dir="rtl"] .hero-content-wrap {
     margin: 0;
     text-align: right;
+  }
+  [dir="ltr"] .hero-bg-layer {
+    background-image: url('../images/hero-mobile-poster-ltr.jpg') !important;
+  }
+  [dir="ltr"] .hero-content-wrap {
+    right: auto;
+    left: 4%;
+    text-align: left;
   }
   .hero-tagline {
     font-size: clamp(0.7rem, 3.2vw, 0.82rem);
@@ -1324,6 +1332,10 @@ th {
     background: #fbbf24;
     transform: rotate(-4deg);
   }
+  [dir="ltr"] .hero-tagline::after {
+    margin-left: 0;
+    margin-right: auto;
+  }
   .hero h1 {
     font-size: clamp(1.12rem, 5.2vw, 1.4rem);
     line-height: 1.2;
@@ -1332,8 +1344,9 @@ th {
   .hero h1 .hero-gold {
     display: block;
     margin-bottom: 12px;
-    font-size: 1.35em;
+    font-size: 1.5em;
     line-height: 1.1;
+    white-space: nowrap;
   }
   .hero h1 .hero-gold::after {
     content: '';
@@ -1344,6 +1357,10 @@ th {
     border-radius: 999px;
     background: #fbbf24;
     transform: skewX(-18deg);
+  }
+  [dir="ltr"] .hero h1 .hero-gold::after {
+    margin-left: 0;
+    margin-right: auto;
   }
   .hero-title-separator {
     display: none;
