@@ -72,7 +72,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(offlineIndex, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
-    assert.match(offlineIndex, /images\/sophia-logo-round\.svg/);
+    assert.match(offlineIndex, /images\/sophia-logo\.jpg/);
     assert.match(offlineIndex, /favicon-sofia\.ico\?v=2/);
     assert.doesNotMatch(offlineIndex, /type="module"/);
     const appIndex = fs.readFileSync(path.resolve(__dirname, '../public/index.html'), 'utf8');
@@ -89,6 +89,8 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
     assert.match(styles, /\.nav-links,\s*\.nav-actions \.desktop-only \{\s*display: none !important;/);
     assert.match(styles, /\.nav-links > \.nav-link \{[\s\S]*?border-radius: 9px;/);
+    assert.match(styles, /\.nav-links > \.nav-link:hover \{[\s\S]*?background: var\(--surface-alt\);/);
+    assert.match(homeJs, /return '\/images\/sophia-logo\.jpg'/);
     assert.match(styles, /\.grid-4,\s*\.grid-3,\s*\.grid-2 \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
     assert.match(styles, /aspect-ratio: 16 \/ 9;/);
     assert.match(styles, /background-size: contain;/);
@@ -103,7 +105,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(data.recorded_lessons.length, 5);
     assert.equal(data.live_lessons.length, 3);
     assert.equal(data.settings.site_name, 'SOFIA LANGUAGES');
-    assert.equal(data.settings.logo_url, '/images/sophia-logo-round.svg');
+    assert.equal(data.settings.logo_url, '/images/sophia-logo.jpg');
   });
 
   it('rejects invalid admin access code and protects admin routes', async () => {
