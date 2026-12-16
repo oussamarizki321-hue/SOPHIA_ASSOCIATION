@@ -106,7 +106,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const homeJs = fs.readFileSync(path.resolve(__dirname, '../public/js/home.js'), 'utf8');
     const appJs = fs.readFileSync(path.resolve(__dirname, '../public/js/app.js'), 'utf8');
     const styles = fs.readFileSync(path.resolve(__dirname, '../public/css/styles.css'), 'utf8');
-    assert.match(appJs, /if \(state\.route !== '\/'\) \{\s*navigate\('\/'\);\s*\}\s*window\.scrollTo\(\{\s*top: 0,\s*behavior: 'smooth'\s*\}\);/);
+    assert.doesNotMatch(appJs, /if \(state\.route !== '\/'\) \{\s*navigate\('\/'\);\s*\}\s*window\.scrollTo/);
     assert.match(homeJs, /class="grid-2 course-grid"/);
     assert.match(styles, /@media \(max-width: 768px\) \{[\s\S]*?\.course-grid \.card-footer \.btn \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
