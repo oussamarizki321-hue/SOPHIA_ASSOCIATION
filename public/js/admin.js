@@ -1,5 +1,12 @@
 import { api } from './api.js';
-import { t, pickField } from './i18n.js';
+import {
+  t,
+  pickField,
+  translateStatus,
+  translateResourceType,
+  translateBookingType,
+  translateLevel,
+} from './i18n.js';
 import { escapeHtml, showToast, openModal, closeModal, renderPricingBadge } from './components.js';
 
 export async function renderAdminDashboard({ activeTab = 'overview' }) {
@@ -14,7 +21,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
         <div class="stat-card"><div class="stat-value">${stats.total_languages}</div><div class="stat-label">${escapeHtml(t('adm_stat_langs'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_courses}</div><div class="stat-label">${escapeHtml(t('adm_stat_courses'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_recorded_lessons}</div><div class="stat-label">${escapeHtml(t('adm_stat_recorded'))}</div></div>
-        <div class="stat-card"><div class="stat-value">${stats.total_resources || 0}</div><div class="stat-label">الموارد التعليمية</div></div>
+        <div class="stat-card"><div class="stat-value">${stats.total_resources || 0}</div><div class="stat-label">${escapeHtml(t('adm_stat_resources'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_live_lessons}</div><div class="stat-label">${escapeHtml(t('adm_stat_live'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_bookings}</div><div class="stat-label">${escapeHtml(t('adm_stat_bookings'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.confirmed_revenue_mad} ${escapeHtml(t('currency_mad'))}</div><div class="stat-label">${escapeHtml(t('adm_stat_revenue'))}</div></div>
@@ -28,7 +35,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
             <tbody>
               ${recent_registrations
                 .map(
-                  (s) => `<tr><td>${escapeHtml(s.full_name)}</td><td>${escapeHtml(s.email)}</td><td><span class="badge badge-status-${s.status}">${s.status}</span></td></tr>`
+                  (s) => `<tr><td>${escapeHtml(s.full_name)}</td><td>${escapeHtml(s.email)}</td><td><span class="badge badge-status-${s.status}">${escapeHtml(translateStatus(s.status))}</span></td></tr>`
                 )
                 .join('') || `<tr><td colspan="3">—</td></tr>`}
             </tbody>
@@ -41,7 +48,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
             <tbody>
               ${recent_bookings
                 .map(
-                  (b) => `<tr><td>${escapeHtml(b.student_name)}</td><td>${escapeHtml(b.live_title || b.course_title || b.language_name || b.booking_type)}</td><td><span class="badge badge-status-${b.status}">${b.status}</span></td></tr>`
+                  (b) => `<tr><td>${escapeHtml(b.student_name)}</td><td>${escapeHtml(pickField(b, 'live_title') || pickField(b, 'course_title') || pickField(b, 'language_name') || translateBookingType(b.booking_type))}</td><td><span class="badge badge-status-${b.status}">${escapeHtml(translateStatus(b.status))}</span></td></tr>`
                 )
                 .join('') || `<tr><td colspan="3">—</td></tr>`}
             </tbody>
@@ -82,7 +89,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 <td>${escapeHtml(s.phone || '-')}</td>
                 <td>${s.enrollment_count}</td>
                 <td>${s.booking_count}</td>
-                <td><span class="badge badge-status-${s.status}">${s.status}</span></td>
+                <td><span class="badge badge-status-${s.status}">${escapeHtml(translateStatus(s.status))}</span></td>
                 <td>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button class="btn btn-outline btn-sm" data-view-student="${s.id}">${escapeHtml(t('btn_details'))}</button>
@@ -111,7 +118,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
             <tr>
               <th>${escapeHtml(t('th_flag'))}</th>
               <th>${escapeHtml(t('th_code'))}</th>
-              <th>${escapeHtml(t('th_name'))} (EN / FR / AR)</th>
+              <th>${escapeHtml(t('th_name'))} (${escapeHtml(t('locale_triplet'))})</th>
               <th>${escapeHtml(t('th_published'))}</th>
               <th>${escapeHtml(t('th_actions'))}</th>
             </tr>
@@ -164,8 +171,8 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 (c) => `
               <tr>
                 <td><strong>${escapeHtml(pickField(c, 'title'))}</strong></td>
-                <td>${escapeHtml(c.language_flag)} ${escapeHtml(c.language_name_en)}</td>
-                <td>${escapeHtml(c.level)}</td>
+                <td>${escapeHtml(c.language_flag)} ${escapeHtml(pickField(c, 'language_name'))}</td>
+                <td>${escapeHtml(translateLevel(c.level))}</td>
                 <td>${renderPricingBadge(c)}</td>
                 <td>${c.is_published ? `<span class="badge badge-status-approved">${escapeHtml(t('btn_published'))}</span>` : `<span class="badge badge-status-inactive">${escapeHtml(t('btn_hidden'))}</span>`}</td>
                 <td>
@@ -208,7 +215,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 (rl) => `
               <tr>
                 <td><strong>${escapeHtml(pickField(rl, 'title'))}</strong></td>
-                <td>${escapeHtml(rl.course_title_en)}</td>
+                <td>${escapeHtml(pickField(rl, 'course_title'))}</td>
                 <td>${rl.duration_minutes} ${escapeHtml(t('minutes'))}</td>
                 <td>${renderPricingBadge(rl)}</td>
                 <td>${rl.is_published ? `<span class="badge badge-status-approved">${escapeHtml(t('btn_published'))}</span>` : `<span class="badge badge-status-inactive">${escapeHtml(t('btn_hidden'))}</span>`}</td>
@@ -230,25 +237,25 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
     const { resources } = await api('/api/admin/resources');
     content = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0">📁 الموارد التعليمية</h2>
-        <button class="btn btn-primary btn-sm" id="admin-add-resource-btn">+ إضافة مورد</button>
+        <h2 style="margin:0">📁 ${escapeHtml(t('adm_resources_title'))}</h2>
+        <button class="btn btn-primary btn-sm" id="admin-add-resource-btn">${escapeHtml(t('adm_add_resource'))}</button>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>العنوان</th><th>الدورة</th><th>النوع</th><th>الصلاحية</th><th>الإجراءات</th></tr></thead>
+          <thead><tr><th>${escapeHtml(t('th_title'))}</th><th>${escapeHtml(t('th_course'))}</th><th>${escapeHtml(t('field_resource_type'))}</th><th>${escapeHtml(t('field_resource_access'))}</th><th>${escapeHtml(t('th_actions'))}</th></tr></thead>
           <tbody>
             ${resources.map((r) => `
               <tr>
                 <td><strong>${escapeHtml(pickField(r, 'title'))}</strong><div style="font-size:.78rem;color:var(--text-muted)">${escapeHtml(pickField(r, 'description'))}</div></td>
-                <td>${escapeHtml(r.course_title_en)}${r.lesson_title_en ? `<div style="font-size:.78rem">${escapeHtml(r.lesson_title_en)}</div>` : ''}</td>
-                <td><span class="badge">${escapeHtml(r.resource_type)}</span></td>
-                <td>${r.access_mode === 'enrolled_only' ? 'المشتركون فقط' : 'عام / مشترك'}</td>
+                <td>${escapeHtml(pickField(r, 'course_title'))}${pickField(r, 'lesson_title') ? `<div style="font-size:.78rem">${escapeHtml(pickField(r, 'lesson_title'))}</div>` : ''}</td>
+                <td><span class="badge">${escapeHtml(translateResourceType(r.resource_type))}</span></td>
+                <td>${escapeHtml(t(r.access_mode === 'enrolled_only' ? 'resource_access_enrolled' : 'resource_access_public'))}</td>
                 <td><div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button class="btn btn-outline btn-sm" data-edit-resource="${r.id}">${escapeHtml(t('btn_edit'))}</button>
                   <button class="btn btn-danger btn-sm" data-del-resource="${r.id}">${escapeHtml(t('btn_delete'))}</button>
                 </div></td>
               </tr>
-            `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">لا توجد موارد بعد</td></tr>'}
+            `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">${escapeHtml(t('resources_empty'))}</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -279,11 +286,11 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 (ll) => `
               <tr>
                 <td><strong>${escapeHtml(pickField(ll, 'title'))}</strong></td>
-                <td>${escapeHtml(ll.language_name_en)}</td>
+                <td>${escapeHtml(pickField(ll, 'language_name'))}</td>
                 <td>${escapeHtml(ll.scheduled_at.replace('T', ' '))} (${ll.duration_minutes}${escapeHtml(t('minutes'))})</td>
                 <td>${ll.booked_seats}/${ll.max_seats}</td>
                 <td>${renderPricingBadge(ll)}</td>
-                <td><span class="badge badge-level">${escapeHtml(ll.status)}</span></td>
+                <td><span class="badge badge-level">${escapeHtml(translateStatus(ll.status))}</span></td>
                 <td>
                   <div style="display:flex;gap:6px;">
                     <button class="btn btn-outline btn-sm" data-edit-live="${ll.id}">${escapeHtml(t('btn_edit'))}</button>
@@ -320,10 +327,10 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 (b) => `
               <tr>
                 <td><strong>${escapeHtml(b.student_name)}</strong><br><small>${escapeHtml(b.student_email)}</small></td>
-                <td>${escapeHtml(b.live_title || b.course_title || b.language_name || b.booking_type)}</td>
+                <td>${escapeHtml(pickField(b, 'live_title') || pickField(b, 'course_title') || pickField(b, 'language_name') || translateBookingType(b.booking_type))}</td>
                 <td>${escapeHtml((b.requested_datetime || '').replace('T', ' '))}</td>
                 <td>${b.pricing_type === 'FREE' ? escapeHtml(t('badge_free')) : `${b.price_mad} ${escapeHtml(t('currency_mad'))}`}</td>
-                <td><span class="badge badge-status-${b.status}">${b.status}</span></td>
+                <td><span class="badge badge-status-${b.status}">${escapeHtml(translateStatus(b.status))}</span></td>
                 <td>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button class="btn btn-success btn-sm" data-booking-status="${b.id}:approved">${escapeHtml(t('btn_approve'))}</button>
@@ -358,7 +365,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 (tst) => `
               <tr>
                 <td><strong>${escapeHtml(pickField(tst, 'title'))}</strong></td>
-                <td>${escapeHtml(tst.course_title_en)}</td>
+                <td>${escapeHtml(pickField(tst, 'course_title'))}</td>
                 <td>${tst.passing_score}%</td>
                 <td>${tst.questions.length}</td>
                 <td><button class="btn btn-danger btn-sm" data-del-test="${tst.id}">${escapeHtml(t('btn_delete'))}</button></td>
@@ -376,7 +383,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
           <tbody>
             ${certificates
               .map(
-                (c) => `<tr><td><strong>${escapeHtml(c.certificate_code)}</strong></td><td>${escapeHtml(c.student_name)}</td><td>${escapeHtml(c.course_title_en)}</td><td>${escapeHtml(c.issued_at.slice(0, 10))}</td></tr>`
+                (c) => `<tr><td><strong>${escapeHtml(c.certificate_code)}</strong></td><td>${escapeHtml(c.student_name)}</td><td>${escapeHtml(pickField(c, 'course_title'))}</td><td>${escapeHtml(c.issued_at.slice(0, 10))}</td></tr>`
               )
               .join('') || '<tr><td colspan="4">—</td></tr>'}
           </tbody>
@@ -396,7 +403,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
           <tbody>
             ${payments
               .map(
-                (p) => `<tr><td>${escapeHtml(p.student_name)}</td><td>${escapeHtml(p.item_type)} #${p.item_id}</td><td><strong>${p.amount_mad} ${escapeHtml(t('currency_mad'))}</strong></td><td>${escapeHtml(p.provider)}</td><td>${escapeHtml(p.transaction_ref || '-')}</td><td><span class="badge badge-status-${p.status}">${p.status}</span></td></tr>`
+                (p) => `<tr><td>${escapeHtml(p.student_name)}</td><td>${escapeHtml(translateBookingType(p.item_type))} #${p.item_id}</td><td><strong>${p.amount_mad} ${escapeHtml(t('currency_mad'))}</strong></td><td>${escapeHtml(p.provider)}</td><td>${escapeHtml(p.transaction_ref || '-')}</td><td><span class="badge badge-status-${p.status}">${escapeHtml(translateStatus(p.status))}</span></td></tr>`
               )
               .join('') || '<tr><td colspan="6">—</td></tr>'}
           </tbody>
@@ -410,63 +417,69 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
       <form id="admin-settings-form" class="card" style="max-width:860px;">
         <div class="grid-2">
           <div class="form-group">
-            <label>Website Name</label>
+            <label>${escapeHtml(t('field_website_name'))}</label>
             <input name="site_name" class="form-control" value="${escapeHtml(settings.site_name || '')}" required />
           </div>
           <div class="form-group">
-            <label>Logo URL</label>
+            <label>${escapeHtml(t('field_logo_url'))}</label>
             <input name="logo_url" id="set-logo-url" class="form-control" value="${escapeHtml(settings.logo_url || '')}" />
           </div>
           <div class="form-group">
-            <label>Hero Background Image URL</label>
+            <label>${escapeHtml(t('field_hero_image_url'))}</label>
             <input name="hero_image_url" id="set-hero-url" class="form-control" value="${escapeHtml(settings.hero_image_url || '')}" />
           </div>
           <div class="form-group">
-            <label>Upload Image</label>
+            <label>${escapeHtml(t('field_upload_image'))}</label>
             <input type="file" id="settings-img-upload" accept="image/*" class="form-control" />
           </div>
         </div>
 
         <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
         <div class="grid-3">
-          <div class="form-group"><label>Welcome (EN)</label><input name="welcome_message_en" class="form-control" value="${escapeHtml(settings.welcome_message_en || '')}" /></div>
-          <div class="form-group"><label>Welcome (FR)</label><input name="welcome_message_fr" class="form-control" value="${escapeHtml(settings.welcome_message_fr || '')}" /></div>
-          <div class="form-group"><label>Welcome (AR)</label><input name="welcome_message_ar" class="form-control" value="${escapeHtml(settings.welcome_message_ar || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_welcome_en'))}</label><input name="welcome_message_en" class="form-control" value="${escapeHtml(settings.welcome_message_en || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_welcome_fr'))}</label><input name="welcome_message_fr" class="form-control" value="${escapeHtml(settings.welcome_message_fr || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_welcome_ar'))}</label><input name="welcome_message_ar" class="form-control" value="${escapeHtml(settings.welcome_message_ar || '')}" /></div>
         </div>
         <div class="grid-3">
-          <div class="form-group"><label>Hero Title (EN)</label><input name="hero_title_en" class="form-control" value="${escapeHtml(settings.hero_title_en || '')}" /></div>
-          <div class="form-group"><label>Hero Title (FR)</label><input name="hero_title_fr" class="form-control" value="${escapeHtml(settings.hero_title_fr || '')}" /></div>
-          <div class="form-group"><label>Hero Title (AR)</label><input name="hero_title_ar" class="form-control" value="${escapeHtml(settings.hero_title_ar || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_hero_title_en'))}</label><input name="hero_title_en" class="form-control" value="${escapeHtml(settings.hero_title_en || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_hero_title_fr'))}</label><input name="hero_title_fr" class="form-control" value="${escapeHtml(settings.hero_title_fr || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_hero_title_ar'))}</label><input name="hero_title_ar" class="form-control" value="${escapeHtml(settings.hero_title_ar || '')}" /></div>
         </div>
         <div class="grid-3">
-          <div class="form-group"><label>Hero Subtitle (EN)</label><textarea name="hero_subtitle_en" class="form-control" rows="2">${escapeHtml(settings.hero_subtitle_en || '')}</textarea></div>
-          <div class="form-group"><label>Hero Subtitle (FR)</label><textarea name="hero_subtitle_fr" class="form-control" rows="2">${escapeHtml(settings.hero_subtitle_fr || '')}</textarea></div>
-          <div class="form-group"><label>Hero Subtitle (AR)</label><textarea name="hero_subtitle_ar" class="form-control" rows="2">${escapeHtml(settings.hero_subtitle_ar || '')}</textarea></div>
+          <div class="form-group"><label>${escapeHtml(t('field_hero_subtitle_en'))}</label><textarea name="hero_subtitle_en" class="form-control" rows="2">${escapeHtml(settings.hero_subtitle_en || '')}</textarea></div>
+          <div class="form-group"><label>${escapeHtml(t('field_hero_subtitle_fr'))}</label><textarea name="hero_subtitle_fr" class="form-control" rows="2">${escapeHtml(settings.hero_subtitle_fr || '')}</textarea></div>
+          <div class="form-group"><label>${escapeHtml(t('field_hero_subtitle_ar'))}</label><textarea name="hero_subtitle_ar" class="form-control" rows="2">${escapeHtml(settings.hero_subtitle_ar || '')}</textarea></div>
         </div>
 
         <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
         <div class="grid-2">
-          <div class="form-group"><label>Contact Email</label><input name="contact_email" class="form-control" value="${escapeHtml(settings.contact_email || '')}" /></div>
-          <div class="form-group"><label>Address</label><input name="contact_address" class="form-control" value="${escapeHtml(settings.contact_address || '')}" /></div>
-          <div class="form-group"><label>WhatsApp (e.g. 212600000000)</label><input name="whatsapp_number" class="form-control" value="${escapeHtml(settings.whatsapp_number || '')}" /></div>
-          <div class="form-group"><label>Facebook URL</label><input name="facebook_url" class="form-control" value="${escapeHtml(settings.facebook_url || '')}" /></div>
-          <div class="form-group"><label>Instagram URL</label><input name="instagram_url" class="form-control" value="${escapeHtml(settings.instagram_url || '')}" /></div>
-          <div class="form-group"><label>YouTube URL</label><input name="youtube_url" class="form-control" value="${escapeHtml(settings.youtube_url || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_contact_email'))}</label><input name="contact_email" class="form-control" value="${escapeHtml(settings.contact_email || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_whatsapp'))}</label><input name="whatsapp_number" class="form-control" value="${escapeHtml(settings.whatsapp_number || '')}" /></div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label>${escapeHtml(t('field_address_en'))}</label><input name="contact_address_en" class="form-control" value="${escapeHtml(settings.contact_address_en || settings.contact_address || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_address_fr'))}</label><input name="contact_address_fr" class="form-control" value="${escapeHtml(settings.contact_address_fr || settings.contact_address || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_address_ar'))}</label><input name="contact_address_ar" class="form-control" value="${escapeHtml(settings.contact_address_ar || settings.contact_address || '')}" /></div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label>${escapeHtml(t('field_facebook_url'))}</label><input name="facebook_url" class="form-control" value="${escapeHtml(settings.facebook_url || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_instagram_url'))}</label><input name="instagram_url" class="form-control" value="${escapeHtml(settings.instagram_url || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_youtube_url'))}</label><input name="youtube_url" class="form-control" value="${escapeHtml(settings.youtube_url || '')}" /></div>
         </div>
 
         <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
         <div class="grid-3">
-          <div class="form-group"><label>Footer (EN)</label><input name="footer_text_en" class="form-control" value="${escapeHtml(settings.footer_text_en || '')}" /></div>
-          <div class="form-group"><label>Footer (FR)</label><input name="footer_text_fr" class="form-control" value="${escapeHtml(settings.footer_text_fr || '')}" /></div>
-          <div class="form-group"><label>Footer (AR)</label><input name="footer_text_ar" class="form-control" value="${escapeHtml(settings.footer_text_ar || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_footer_en'))}</label><input name="footer_text_en" class="form-control" value="${escapeHtml(settings.footer_text_en || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_footer_fr'))}</label><input name="footer_text_fr" class="form-control" value="${escapeHtml(settings.footer_text_fr || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_footer_ar'))}</label><input name="footer_text_ar" class="form-control" value="${escapeHtml(settings.footer_text_ar || '')}" /></div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>Payment Provider</label><input name="payment_provider" class="form-control" value="${escapeHtml(settings.payment_provider || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_payment_provider'))}</label><input name="payment_provider" class="form-control" value="${escapeHtml(settings.payment_provider || '')}" /></div>
           <div class="form-group">
-            <label>Payment Integration Mode</label>
+            <label>${escapeHtml(t('field_payment_mode'))}</label>
             <select name="payment_mode" class="form-control">
-              <option value="not_configured" ${settings.payment_mode !== 'configured' ? 'selected' : ''}>Not Configured</option>
-              <option value="configured" ${settings.payment_mode === 'configured' ? 'selected' : ''}>Configured</option>
+              <option value="not_configured" ${settings.payment_mode !== 'configured' ? 'selected' : ''}>${escapeHtml(t('payment_not_configured'))}</option>
+              <option value="configured" ${settings.payment_mode === 'configured' ? 'selected' : ''}>${escapeHtml(t('payment_configured'))}</option>
             </select>
           </div>
         </div>
@@ -488,7 +501,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
         <button class="dash-nav-btn ${activeTab === 'languages' ? 'active' : ''}" data-admin-tab="languages">🌍 ${escapeHtml(t('adm_tab_languages'))}</button>
         <button class="dash-nav-btn ${activeTab === 'courses' ? 'active' : ''}" data-admin-tab="courses">📚 ${escapeHtml(t('adm_tab_courses'))}</button>
         <button class="dash-nav-btn ${activeTab === 'recorded' ? 'active' : ''}" data-admin-tab="recorded">🎬 ${escapeHtml(t('adm_tab_recorded'))}</button>
-        <button class="dash-nav-btn ${activeTab === 'resources' ? 'active' : ''}" data-admin-tab="resources">📁 الموارد التعليمية</button>
+        <button class="dash-nav-btn ${activeTab === 'resources' ? 'active' : ''}" data-admin-tab="resources">📁 ${escapeHtml(t('adm_resources_title'))}</button>
         <button class="dash-nav-btn ${activeTab === 'live' ? 'active' : ''}" data-admin-tab="live">🎥 ${escapeHtml(t('adm_tab_live'))}</button>
         <button class="dash-nav-btn ${activeTab === 'bookings' ? 'active' : ''}" data-admin-tab="bookings">📅 ${escapeHtml(t('adm_tab_bookings'))}</button>
         <button class="dash-nav-btn ${activeTab === 'tests' ? 'active' : ''}" data-admin-tab="tests">📝 ${escapeHtml(t('adm_tab_tests'))}</button>
@@ -546,8 +559,8 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
           <div class="form-group"><label>${escapeHtml(t('phone_label'))}</label><input name="phone" class="form-control" value="${escapeHtml(student.phone || '')}" /></div>
           <div class="form-group"><label>${escapeHtml(t('th_status'))}</label>
             <select name="status" class="form-control">
-              <option value="active" ${student.status === 'active' ? 'selected' : ''}>Active</option>
-              <option value="inactive" ${student.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+              <option value="active" ${student.status === 'active' ? 'selected' : ''}>${escapeHtml(t('status_active'))}</option>
+              <option value="inactive" ${student.status === 'inactive' ? 'selected' : ''}>${escapeHtml(t('status_inactive'))}</option>
             </select>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%">${escapeHtml(t('btn_save'))}</button>
@@ -572,9 +585,9 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
         `
           <p><strong>${escapeHtml(t('th_email'))}:</strong> ${escapeHtml(student.email)} | <strong>${escapeHtml(t('th_phone'))}:</strong> ${escapeHtml(student.phone || '-')}</p>
           <h4>${escapeHtml(t('th_enrollments'))} (${enrollments.length})</h4>
-          <ul>${enrollments.map((e) => `<li>${escapeHtml(e.title_en)} — ${e.completed_lessons}/${e.total_lessons}</li>`).join('') || '<li>—</li>'}</ul>
+          <ul>${enrollments.map((e) => `<li>${escapeHtml(pickField(e, 'title'))} — ${e.completed_lessons}/${e.total_lessons}</li>`).join('') || '<li>—</li>'}</ul>
           <h4>${escapeHtml(t('th_bookings'))} (${bookings.length})</h4>
-          <ul>${bookings.map((b) => `<li>${escapeHtml(b.live_title || b.course_title || b.booking_type)} (${b.status})</li>`).join('') || '<li>—</li>'}</ul>
+          <ul>${bookings.map((b) => `<li>${escapeHtml(pickField(b, 'live_title') || pickField(b, 'course_title') || pickField(b, 'language_name') || translateBookingType(b.booking_type))} (${escapeHtml(translateStatus(b.status))})</li>`).join('') || '<li>—</li>'}</ul>
         `,
         { large: true }
       );
@@ -598,13 +611,13 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
           <div class="form-group"><label>${escapeHtml(t('th_flag'))}</label><input name="flag" class="form-control" value="${escapeHtml(lang?.flag || '🌐')}" /></div>
         </div>
         <div class="grid-3">
-          <div class="form-group"><label>Name (EN)</label><input name="name_en" class="form-control" value="${escapeHtml(lang?.name_en || '')}" required /></div>
-          <div class="form-group"><label>Name (FR)</label><input name="name_fr" class="form-control" value="${escapeHtml(lang?.name_fr || '')}" /></div>
-          <div class="form-group"><label>Name (AR)</label><input name="name_ar" class="form-control" value="${escapeHtml(lang?.name_ar || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_name_en'))}</label><input name="name_en" class="form-control" value="${escapeHtml(lang?.name_en || '')}" required /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_name_fr'))}</label><input name="name_fr" class="form-control" value="${escapeHtml(lang?.name_fr || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_name_ar'))}</label><input name="name_ar" class="form-control" value="${escapeHtml(lang?.name_ar || '')}" /></div>
         </div>
-        <div class="form-group"><label>Description (EN)</label><textarea name="description_en" class="form-control" rows="2">${escapeHtml(lang?.description_en || '')}</textarea></div>
-        <div class="form-group"><label>Description (FR)</label><textarea name="description_fr" class="form-control" rows="2">${escapeHtml(lang?.description_fr || '')}</textarea></div>
-        <div class="form-group"><label>Description (AR)</label><textarea name="description_ar" class="form-control" rows="2">${escapeHtml(lang?.description_ar || '')}</textarea></div>
+        <div class="form-group"><label>${escapeHtml(t('field_description_en'))}</label><textarea name="description_en" class="form-control" rows="2">${escapeHtml(lang?.description_en || '')}</textarea></div>
+        <div class="form-group"><label>${escapeHtml(t('field_description_fr'))}</label><textarea name="description_fr" class="form-control" rows="2">${escapeHtml(lang?.description_fr || '')}</textarea></div>
+        <div class="form-group"><label>${escapeHtml(t('field_description_ar'))}</label><textarea name="description_ar" class="form-control" rows="2">${escapeHtml(lang?.description_ar || '')}</textarea></div>
         <div class="form-group">
           <label><input type="checkbox" name="is_published" ${lang ? (lang.is_published ? 'checked' : '') : 'checked'} /> ${escapeHtml(t('btn_published'))}</label>
         </div>
@@ -649,24 +662,24 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
         <div class="grid-2">
           <div class="form-group"><label>${escapeHtml(t('th_language'))}</label>
             <select name="language_id" class="form-control">
-              ${languages.map((l) => `<option value="${l.id}" ${course?.language_id === l.id ? 'selected' : ''}>${escapeHtml(l.name_en)}</option>`).join('')}
+              ${languages.map((l) => `<option value="${l.id}" ${course?.language_id === l.id ? 'selected' : ''}>${escapeHtml(pickField(l, 'name'))}</option>`).join('')}
             </select>
           </div>
           <div class="form-group"><label>${escapeHtml(t('th_level'))}</label>
             <select name="level" class="form-control">
-              ${['Beginner', 'Intermediate', 'Advanced', 'A1', 'A2', 'B1', 'B2', 'C1'].map((lv) => `<option ${course?.level === lv ? 'selected' : ''}>${lv}</option>`).join('')}
+              ${['Beginner', 'Intermediate', 'Advanced', 'A1', 'A2', 'B1', 'B2', 'C1'].map((lv) => `<option value="${lv}" ${course?.level === lv ? 'selected' : ''}>${escapeHtml(translateLevel(lv))}</option>`).join('')}
             </select>
           </div>
         </div>
         <div class="grid-3">
-          <div class="form-group"><label>Title (EN)</label><input name="title_en" class="form-control" value="${escapeHtml(course?.title_en || '')}" required /></div>
-          <div class="form-group"><label>Title (FR)</label><input name="title_fr" class="form-control" value="${escapeHtml(course?.title_fr || '')}" /></div>
-          <div class="form-group"><label>Title (AR)</label><input name="title_ar" class="form-control" value="${escapeHtml(course?.title_ar || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_en'))}</label><input name="title_en" class="form-control" value="${escapeHtml(course?.title_en || '')}" required /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_fr'))}</label><input name="title_fr" class="form-control" value="${escapeHtml(course?.title_fr || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_ar'))}</label><input name="title_ar" class="form-control" value="${escapeHtml(course?.title_ar || '')}" /></div>
         </div>
         <div class="grid-3">
-          <div class="form-group"><label>Description (EN)</label><textarea name="description_en" class="form-control" rows="2">${escapeHtml(course?.description_en || '')}</textarea></div>
-          <div class="form-group"><label>Description (FR)</label><textarea name="description_fr" class="form-control" rows="2">${escapeHtml(course?.description_fr || '')}</textarea></div>
-          <div class="form-group"><label>Description (AR)</label><textarea name="description_ar" class="form-control" rows="2">${escapeHtml(course?.description_ar || '')}</textarea></div>
+          <div class="form-group"><label>${escapeHtml(t('field_description_en'))}</label><textarea name="description_en" class="form-control" rows="2">${escapeHtml(course?.description_en || '')}</textarea></div>
+          <div class="form-group"><label>${escapeHtml(t('field_description_fr'))}</label><textarea name="description_fr" class="form-control" rows="2">${escapeHtml(course?.description_fr || '')}</textarea></div>
+          <div class="form-group"><label>${escapeHtml(t('field_description_ar'))}</label><textarea name="description_ar" class="form-control" rows="2">${escapeHtml(course?.description_ar || '')}</textarea></div>
         </div>
         <div class="grid-2">
           <div class="form-group"><label>${escapeHtml(t('th_pricing'))}</label>
@@ -737,25 +750,25 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       `<form id="adm-lesson-form">
         <div class="form-group"><label>${escapeHtml(t('th_course'))}</label>
           <select name="course_id" class="form-control">
-            ${courses.map((c) => `<option value="${c.id}" ${lesson?.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.title_en)}</option>`).join('')}
+            ${courses.map((c) => `<option value="${c.id}" ${lesson?.course_id === c.id ? 'selected' : ''}>${escapeHtml(pickField(c, 'title'))}</option>`).join('')}
           </select>
         </div>
         <div class="grid-3">
-          <div class="form-group"><label>Title (EN)</label><input name="title_en" class="form-control" value="${escapeHtml(lesson?.title_en || '')}" required /></div>
-          <div class="form-group"><label>Title (FR)</label><input name="title_fr" class="form-control" value="${escapeHtml(lesson?.title_fr || '')}" /></div>
-          <div class="form-group"><label>Title (AR)</label><input name="title_ar" class="form-control" value="${escapeHtml(lesson?.title_ar || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_en'))}</label><input name="title_en" class="form-control" value="${escapeHtml(lesson?.title_en || '')}" required /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_fr'))}</label><input name="title_fr" class="form-control" value="${escapeHtml(lesson?.title_fr || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_ar'))}</label><input name="title_ar" class="form-control" value="${escapeHtml(lesson?.title_ar || '')}" /></div>
         </div>
-        <div class="form-group"><label>Description (EN)</label><textarea name="description_en" class="form-control" rows="2">${escapeHtml(lesson?.description_en || '')}</textarea></div>
+        <div class="form-group"><label>${escapeHtml(t('field_description_en'))}</label><textarea name="description_en" class="form-control" rows="2">${escapeHtml(lesson?.description_en || '')}</textarea></div>
         <div class="grid-2">
-          <div class="form-group"><label>Video URL</label><input name="video_url" id="adm-video-url" class="form-control" value="${escapeHtml(lesson?.video_url || '')}" /></div>
-          <div class="form-group"><label>Upload Video</label><input type="file" id="adm-video-file" accept="video/*" class="form-control" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_resource_url'))}</label><input name="video_url" id="adm-video-url" class="form-control" value="${escapeHtml(lesson?.video_url || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_upload_video'))}</label><input type="file" id="adm-video-file" accept="video/*" class="form-control" /></div>
         </div>
         <div class="grid-3">
           <div class="form-group"><label>${escapeHtml(t('th_duration'))}</label><input name="duration_minutes" type="number" min="1" class="form-control" value="${lesson?.duration_minutes ?? 15}" /></div>
           <div class="form-group"><label>${escapeHtml(t('th_pricing'))}</label>
             <select name="pricing_type" class="form-control">
-              <option value="FREE" ${lesson?.pricing_type === 'FREE' ? 'selected' : ''}>FREE</option>
-              <option value="PAID" ${lesson?.pricing_type === 'PAID' ? 'selected' : ''}>PAID (MAD)</option>
+              <option value="FREE" ${lesson?.pricing_type === 'FREE' ? 'selected' : ''}>${escapeHtml(t('badge_free'))}</option>
+              <option value="PAID" ${lesson?.pricing_type === 'PAID' ? 'selected' : ''}>${escapeHtml(t('badge_paid'))} (MAD)</option>
             </select>
           </div>
           <div class="form-group"><label>${escapeHtml(t('th_price'))} (MAD)</label><input name="price_mad" type="number" min="0" class="form-control" value="${lesson?.price_mad ?? 0}" /></div>
@@ -788,7 +801,7 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       const submit = e.submitter || e.target.querySelector('button[type="submit"]');
       if (submit.disabled) return;
       submit.disabled = true;
-      submit.textContent = 'جاري الحفظ...';
+      submit.textContent = t('saving');
       try {
         const body = Object.fromEntries(new FormData(e.target).entries());
         body.is_published = e.target.is_published.checked ? 1 : 0;
@@ -802,7 +815,7 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       } catch (err) {
         showToast(err.message, 'error');
         submit.disabled = false;
-        submit.textContent = 'حفظ';
+        submit.textContent = t('btn_save');
       }
     };
   };
@@ -829,51 +842,51 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       api('/api/admin/recorded-lessons'),
     ]);
     openModal(
-      resource ? 'تعديل المورد التعليمي' : 'إضافة مورد تعليمي',
+      resource ? t('resource_edit_title') : t('resource_add_title'),
       `<form id="adm-resource-form">
         <div class="grid-2">
-          <div class="form-group"><label>الدورة</label>
+          <div class="form-group"><label>${escapeHtml(t('resource_course_label'))}</label>
             <select name="course_id" id="adm-resource-course" class="form-control" required>
-              ${courses.map((c) => `<option value="${c.id}" ${resource?.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.title_en)}</option>`).join('')}
+              ${courses.map((c) => `<option value="${c.id}" ${resource?.course_id === c.id ? 'selected' : ''}>${escapeHtml(pickField(c, 'title'))}</option>`).join('')}
             </select>
           </div>
-          <div class="form-group"><label>الدرس المرتبط (اختياري)</label>
+          <div class="form-group"><label>${escapeHtml(t('resource_lesson_label'))}</label>
             <select name="lesson_id" id="adm-resource-lesson" class="form-control">
-              <option value="">بدون درس محدد</option>
-              ${recorded_lessons.map((l) => `<option value="${l.id}" ${resource?.lesson_id === l.id ? 'selected' : ''}>${escapeHtml(l.title_en)}</option>`).join('')}
+              <option value="">${escapeHtml(t('resource_no_lesson'))}</option>
+              ${recorded_lessons.map((l) => `<option value="${l.id}" ${resource?.lesson_id === l.id ? 'selected' : ''}>${escapeHtml(pickField(l, 'title'))}</option>`).join('')}
             </select>
           </div>
         </div>
         <div class="grid-3">
-          <div class="form-group"><label>العنوان (EN)</label><input name="title_en" class="form-control" value="${escapeHtml(resource?.title_en || '')}" required /></div>
-          <div class="form-group"><label>العنوان (FR)</label><input name="title_fr" class="form-control" value="${escapeHtml(resource?.title_fr || '')}" /></div>
-          <div class="form-group"><label>العنوان (AR)</label><input name="title_ar" class="form-control" value="${escapeHtml(resource?.title_ar || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_en'))}</label><input name="title_en" class="form-control" value="${escapeHtml(resource?.title_en || '')}" required /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_fr'))}</label><input name="title_fr" class="form-control" value="${escapeHtml(resource?.title_fr || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_ar'))}</label><input name="title_ar" class="form-control" value="${escapeHtml(resource?.title_ar || '')}" /></div>
         </div>
         <div class="grid-3">
-          <div class="form-group"><label>الوصف (EN)</label><textarea name="description_en" class="form-control" rows="2">${escapeHtml(resource?.description_en || '')}</textarea></div>
-          <div class="form-group"><label>الوصف (FR)</label><textarea name="description_fr" class="form-control" rows="2">${escapeHtml(resource?.description_fr || '')}</textarea></div>
-          <div class="form-group"><label>الوصف (AR)</label><textarea name="description_ar" class="form-control" rows="2">${escapeHtml(resource?.description_ar || '')}</textarea></div>
+          <div class="form-group"><label>${escapeHtml(t('field_description_en'))}</label><textarea name="description_en" class="form-control" rows="2">${escapeHtml(resource?.description_en || '')}</textarea></div>
+          <div class="form-group"><label>${escapeHtml(t('field_description_fr'))}</label><textarea name="description_fr" class="form-control" rows="2">${escapeHtml(resource?.description_fr || '')}</textarea></div>
+          <div class="form-group"><label>${escapeHtml(t('field_description_ar'))}</label><textarea name="description_ar" class="form-control" rows="2">${escapeHtml(resource?.description_ar || '')}</textarea></div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>نوع المورد</label>
+          <div class="form-group"><label>${escapeHtml(t('field_resource_type'))}</label>
             <select name="resource_type" class="form-control">
-              ${['link','image','file','video'].map((type) => `<option value="${type}" ${resource?.resource_type === type ? 'selected' : ''}>${type}</option>`).join('')}
+              ${['link','image','file','video'].map((type) => `<option value="${type}" ${resource?.resource_type === type ? 'selected' : ''}>${escapeHtml(translateResourceType(type))}</option>`).join('')}
             </select>
           </div>
-          <div class="form-group"><label>الصلاحية</label>
+          <div class="form-group"><label>${escapeHtml(t('field_resource_access'))}</label>
             <select name="access_mode" class="form-control">
-              <option value="public_or_enrolled" ${resource?.access_mode !== 'enrolled_only' ? 'selected' : ''}>عام / مشترك</option>
-              <option value="enrolled_only" ${resource?.access_mode === 'enrolled_only' ? 'selected' : ''}>المشتركون في الدورة فقط</option>
+              <option value="public_or_enrolled" ${resource?.access_mode !== 'enrolled_only' ? 'selected' : ''}>${escapeHtml(t('resource_access_public'))}</option>
+              <option value="enrolled_only" ${resource?.access_mode === 'enrolled_only' ? 'selected' : ''}>${escapeHtml(t('resource_access_enrolled'))}</option>
             </select>
           </div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>الرابط الخارجي أو رابط المورد</label><input name="url" id="adm-resource-url" class="form-control" value="${escapeHtml(resource?.url || '')}" /></div>
-          <div class="form-group"><label>رفع صورة أو ملف أو فيديو</label><input type="file" id="adm-resource-file" class="form-control" accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_resource_url'))}</label><input name="url" id="adm-resource-url" class="form-control" value="${escapeHtml(resource?.url || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_resource_upload'))}</label><input type="file" id="adm-resource-file" class="form-control" accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip" /></div>
         </div>
         <div class="grid-2">
-          <label><input type="checkbox" name="is_downloadable" ${resource ? (resource.is_downloadable ? 'checked' : '') : 'checked'} /> يسمح بالتنزيل</label>
-          <label><input type="checkbox" name="is_published" ${resource ? (resource.is_published ? 'checked' : '') : 'checked'} /> منشور</label>
+          <label><input type="checkbox" name="is_downloadable" ${resource ? (resource.is_downloadable ? 'checked' : '') : 'checked'} /> ${escapeHtml(t('field_allow_download'))}</label>
+          <label><input type="checkbox" name="is_published" ${resource ? (resource.is_published ? 'checked' : '') : 'checked'} /> ${escapeHtml(t('field_published'))}</label>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px">${escapeHtml(t('btn_save'))}</button>
       </form>`,
@@ -884,7 +897,7 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       const file = e.target.files[0];
       if (!file) return;
       const submit = document.querySelector('#adm-resource-form button[type="submit"]');
-      if (submit) { submit.disabled = true; submit.textContent = 'جاري الرفع...'; }
+      if (submit) { submit.disabled = true; submit.textContent = t('uploading'); }
       try {
         const fd = new FormData();
         fd.append('file', file);
@@ -892,11 +905,11 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
         document.getElementById('adm-resource-url').value = res.url;
         const typeSelect = document.querySelector('#adm-resource-form [name="resource_type"]');
         typeSelect.value = file.type.startsWith('video/') ? 'video' : file.type.startsWith('image/') ? 'image' : 'file';
-        showToast('تم رفع الملف بنجاح', 'success');
+        showToast(t('toast_file_uploaded'), 'success');
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
-        if (submit) { submit.disabled = false; submit.textContent = 'حفظ'; }
+        if (submit) { submit.disabled = false; submit.textContent = t('btn_save'); }
       }
     };
 
@@ -905,7 +918,7 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       const submit = e.submitter || e.target.querySelector('button[type="submit"]');
       if (submit.disabled) return;
       submit.disabled = true;
-      submit.textContent = 'جاري الحفظ...';
+      submit.textContent = t('saving');
       try {
         const body = Object.fromEntries(new FormData(e.target).entries());
         body.lesson_id = body.lesson_id ? Number(body.lesson_id) : null;
@@ -922,7 +935,7 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       } catch (err) {
         showToast(err.message, 'error');
         submit.disabled = false;
-        submit.textContent = 'حفظ';
+        submit.textContent = t('btn_save');
       }
     };
   };
@@ -958,33 +971,33 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
         <div class="grid-2">
           <div class="form-group"><label>${escapeHtml(t('th_language'))}</label>
             <select name="language_id" class="form-control">
-              ${languages.map((l) => `<option value="${l.id}" ${live?.language_id === l.id ? 'selected' : ''}>${escapeHtml(l.name_en)}</option>`).join('')}
+              ${languages.map((l) => `<option value="${l.id}" ${live?.language_id === l.id ? 'selected' : ''}>${escapeHtml(pickField(l, 'name'))}</option>`).join('')}
             </select>
           </div>
-          <div class="form-group"><label>Instructor</label><input name="instructor_name" class="form-control" value="${escapeHtml(live?.instructor_name || 'Prof. Sofia')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('instructor'))}</label><input name="instructor_name" class="form-control" value="${escapeHtml(live?.instructor_name || 'Prof. Sofia')}" /></div>
         </div>
         <div class="grid-3">
-          <div class="form-group"><label>Title (EN)</label><input name="title_en" class="form-control" value="${escapeHtml(live?.title_en || '')}" required /></div>
-          <div class="form-group"><label>Title (FR)</label><input name="title_fr" class="form-control" value="${escapeHtml(live?.title_fr || '')}" /></div>
-          <div class="form-group"><label>Title (AR)</label><input name="title_ar" class="form-control" value="${escapeHtml(live?.title_ar || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_en'))}</label><input name="title_en" class="form-control" value="${escapeHtml(live?.title_en || '')}" required /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_fr'))}</label><input name="title_fr" class="form-control" value="${escapeHtml(live?.title_fr || '')}" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_ar'))}</label><input name="title_ar" class="form-control" value="${escapeHtml(live?.title_ar || '')}" /></div>
         </div>
         <div class="grid-3">
           <div class="form-group"><label>${escapeHtml(t('th_datetime'))}</label><input name="scheduled_at" type="datetime-local" class="form-control" value="${escapeHtml(live?.scheduled_at || '')}" required /></div>
           <div class="form-group"><label>${escapeHtml(t('th_duration'))}</label><input name="duration_minutes" type="number" class="form-control" value="${live?.duration_minutes ?? 60}" /></div>
           <div class="form-group"><label>${escapeHtml(t('th_seats'))}</label><input name="max_seats" type="number" class="form-control" value="${live?.max_seats ?? 20}" /></div>
         </div>
-        <div class="form-group"><label>Google Meet / Zoom Link</label><input name="meeting_url" class="form-control" value="${escapeHtml(live?.meeting_url || '')}" /></div>
+        <div class="form-group"><label>${escapeHtml(t('meeting_link'))}</label><input name="meeting_url" class="form-control" value="${escapeHtml(live?.meeting_url || '')}" /></div>
         <div class="grid-3">
           <div class="form-group"><label>${escapeHtml(t('th_pricing'))}</label>
             <select name="pricing_type" class="form-control">
-              <option value="FREE" ${live?.pricing_type === 'FREE' ? 'selected' : ''}>FREE</option>
-              <option value="PAID" ${live?.pricing_type === 'PAID' ? 'selected' : ''}>PAID (MAD)</option>
+              <option value="FREE" ${live?.pricing_type === 'FREE' ? 'selected' : ''}>${escapeHtml(t('badge_free'))}</option>
+              <option value="PAID" ${live?.pricing_type === 'PAID' ? 'selected' : ''}>${escapeHtml(t('badge_paid'))} (MAD)</option>
             </select>
           </div>
           <div class="form-group"><label>${escapeHtml(t('th_price'))} (MAD)</label><input name="price_mad" type="number" min="0" class="form-control" value="${live?.price_mad ?? 0}" /></div>
           <div class="form-group"><label>${escapeHtml(t('th_status'))}</label>
             <select name="status" class="form-control">
-              ${['scheduled', 'rescheduled', 'completed', 'cancelled'].map((st) => `<option ${live?.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              ${['scheduled', 'rescheduled', 'completed', 'cancelled'].map((st) => `<option value="${st}" ${live?.status === st ? 'selected' : ''}>${escapeHtml(translateStatus(st))}</option>`).join('')}
             </select>
           </div>
         </div>
@@ -1037,16 +1050,22 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       `<form id="adm-test-form">
         <div class="form-group"><label>${escapeHtml(t('th_course'))}</label>
           <select name="course_id" class="form-control">
-            ${courses.map((c) => `<option value="${c.id}">${escapeHtml(c.title_en)}</option>`).join('')}
+            ${courses.map((c) => `<option value="${c.id}">${escapeHtml(pickField(c, 'title'))}</option>`).join('')}
           </select>
         </div>
-        <div class="grid-2">
-          <div class="form-group"><label>Test Title (EN)</label><input name="title_en" class="form-control" required /></div>
-          <div class="form-group"><label>Passing Score (%)</label><input name="passing_score" type="number" value="70" class="form-control" required /></div>
+        <div class="grid-3">
+          <div class="form-group"><label>${escapeHtml(t('field_title_en'))}</label><input name="title_en" class="form-control" required /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_fr'))}</label><input name="title_fr" class="form-control" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_title_ar'))}</label><input name="title_ar" class="form-control" /></div>
         </div>
-        <div class="form-group"><label>Question</label><input name="q1" class="form-control" required /></div>
-        <div class="form-group"><label>Options (comma-separated)</label><input name="q1_opts" class="form-control" required /></div>
-        <div class="form-group"><label>Correct Index (0-based)</label><input name="q1_ans" type="number" min="0" value="0" class="form-control" required /></div>
+        <div class="form-group"><label>${escapeHtml(t('passing_score'))}</label><input name="passing_score" type="number" value="70" class="form-control" required /></div>
+        <div class="grid-3">
+          <div class="form-group"><label>${escapeHtml(t('field_question_en'))}</label><input name="q1_en" class="form-control" required /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_question_fr'))}</label><input name="q1_fr" class="form-control" /></div>
+          <div class="form-group"><label>${escapeHtml(t('field_question_ar'))}</label><input name="q1_ar" class="form-control" /></div>
+        </div>
+        <div class="form-group"><label>${escapeHtml(t('options_comma_separated'))}</label><input name="q1_opts" class="form-control" required /></div>
+        <div class="form-group"><label>${escapeHtml(t('correct_index'))}</label><input name="q1_ans" type="number" min="0" value="0" class="form-control" required /></div>
         <button type="submit" class="btn btn-primary" style="width:100%">${escapeHtml(t('btn_save'))}</button>
       </form>`
     );
@@ -1058,10 +1077,14 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
         body: {
           course_id: Number(fd.get('course_id')),
           title_en: fd.get('title_en'),
+          title_fr: fd.get('title_fr'),
+          title_ar: fd.get('title_ar'),
           passing_score: Number(fd.get('passing_score')),
           questions: [
             {
-              question_en: fd.get('q1'),
+              question_en: fd.get('q1_en'),
+              question_fr: fd.get('q1_fr'),
+              question_ar: fd.get('q1_ar'),
               options: String(fd.get('q1_opts')).split(',').map((s) => s.trim()),
               correct_index: Number(fd.get('q1_ans')),
             },
@@ -1097,12 +1120,12 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
         </div>
         <div class="form-group"><label>${escapeHtml(t('th_type'))}</label>
           <select name="item_type" class="form-control">
-            <option value="course">Course</option>
-            <option value="recorded_lesson">Recorded Lesson</option>
-            <option value="live_lesson">Live Lesson</option>
+            <option value="course">${escapeHtml(t('type_course'))}</option>
+            <option value="recorded_lesson">${escapeHtml(t('type_recorded_lesson'))}</option>
+            <option value="live_lesson">${escapeHtml(t('type_live_lesson'))}</option>
           </select>
         </div>
-        <div class="form-group"><label>Item ID</label>
+        <div class="form-group"><label>${escapeHtml(t('item_id'))}</label>
           <input name="item_id" type="number" class="form-control" value="${courses[0]?.id || 1}" required />
         </div>
         <div class="form-group"><label>${escapeHtml(t('th_amount'))} (MAD)</label><input name="amount_mad" type="number" class="form-control" required /></div>

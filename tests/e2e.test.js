@@ -158,7 +158,13 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const updSettings = await fetch(`${baseUrl}/api/admin/settings`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
-      body: JSON.stringify({ site_name: 'SOFIA ACADEMY', whatsapp_number: '212611223344' }),
+      body: JSON.stringify({
+        site_name: 'SOFIA ACADEMY',
+        whatsapp_number: '212611223344',
+        contact_address_en: 'Tinghir, Morocco',
+        contact_address_fr: 'Tinghir, Maroc',
+        contact_address_ar: 'تنغير، المغرب',
+      }),
     });
     assert.equal(updSettings.status, 200);
 
@@ -167,9 +173,43 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(boot.languages.length, 5);
     assert.equal(boot.settings.site_name, 'SOFIA ACADEMY');
     assert.equal(boot.settings.whatsapp_number, '212611223344');
+    assert.equal(boot.settings.contact_address_en, 'Tinghir, Morocco');
+    assert.equal(boot.settings.contact_address_fr, 'Tinghir, Maroc');
+    assert.equal(boot.settings.contact_address_ar, 'تنغير، المغرب');
 
     // Create, expose, edit, and delete an educational resource through the real database
     const courseId = boot.courses[0].id;
+    const addLocalizedTest = await fetch(`${baseUrl}/api/admin/tests`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        course_id: courseId,
+        title_en: 'Localized test',
+        title_fr: 'Test localisé',
+        title_ar: 'اختبار مترجم',
+        questions: [{
+          question_en: 'Question',
+          question_fr: 'Question en français',
+          question_ar: 'السؤال بالعربية',
+          options: ['A', 'B'],
+          correct_index: 0,
+        }],
+      }),
+    });
+    assert.equal(addLocalizedTest.status, 201);
+    const localizedTestId = (await addLocalizedTest.json()).id;
+    const adminTests = await (await fetch(`${baseUrl}/api/admin/tests`, { headers: { Cookie: adminCookie } })).json();
+    const localizedTest = adminTests.tests.find((test) => test.id === localizedTestId);
+    assert.equal(localizedTest.title_fr, 'Test localisé');
+    assert.equal(localizedTest.title_ar, 'اختبار مترجم');
+    assert.equal(localizedTest.questions[0].question_fr, 'Question en français');
+    assert.equal(localizedTest.questions[0].question_ar, 'السؤال بالعربية');
+    const deleteLocalizedTest = await fetch(`${baseUrl}/api/admin/tests/${localizedTestId}`, {
+      method: 'DELETE',
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(deleteLocalizedTest.status, 200);
+
     const addResource = await fetch(`${baseUrl}/api/admin/resources`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: adminCookie },

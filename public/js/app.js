@@ -1,6 +1,6 @@
 import { api, subscribeToEvents } from './api.js';
-import { getLang, setLang, t } from './i18n.js';
-import { showToast, openAdminSecretModal, openAuthModal } from './components.js';
+import { getLang, setLang, t, pickField, translateError } from './i18n.js';
+import { showToast, openAdminSecretModal, openAuthModal, escapeHtml } from './components.js';
 import { renderNavbar, renderHomePage, bindHomeEvents } from './home.js';
 import { renderStudentDashboard, bindStudentEvents } from './student.js';
 import { renderAdminDashboard, bindAdminEvents } from './admin.js';
@@ -35,7 +35,7 @@ function navigate(path) {
 async function fetchBootstrap() {
   state.bootstrap = await api('/api/public/bootstrap');
   if (state.bootstrap?.settings?.site_name) {
-    document.title = `${state.bootstrap.settings.site_name} — ${state.bootstrap.settings.welcome_message_en || 'Language Learning'}`;
+    document.title = `${state.bootstrap.settings.site_name} — ${pickField(state.bootstrap.settings, 'welcome_message') || t('loading_page')}`;
   }
 }
 
@@ -69,7 +69,7 @@ function bindGlobalNavbarEvents() {
       localStorage.setItem('sofia-theme', next);
       document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
         toggle.textContent = next === 'dark' ? '☀️' : '🌙';
-        toggle.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        toggle.setAttribute('aria-label', t(next === 'dark' ? 'theme_to_light' : 'theme_to_dark'));
       });
     };
   });
@@ -95,6 +95,8 @@ function bindGlobalNavbarEvents() {
   document.querySelectorAll('[data-scroll]').forEach((el) => {
     el.onclick = (e) => {
       e.preventDefault();
+      document.querySelectorAll('[data-scroll], [data-nav]').forEach((navItem) => navItem.classList.remove('active'));
+      el.classList.add('active');
       const targetId = el.getAttribute('data-scroll');
       if (state.route !== '/') {
         navigate('/');
@@ -236,5 +238,5 @@ async function init() {
 
 init().catch((err) => {
   console.error(err);
-  document.getElementById('app').innerHTML = `<div class="container section"><div class="alert-warn">Failed to load SOFIA LANGUAGES: ${err.message}</div></div>`;
+  document.getElementById('app').innerHTML = `<div class="container section"><div class="alert-warn">${escapeHtml(t('loading_failed'))}: ${escapeHtml(translateError(err.message))}</div></div>`;
 });

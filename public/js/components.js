@@ -35,7 +35,7 @@ export function openModal(title, bodyHtml, { large = false } = {}) {
       <div class="modal-box ${large ? 'modal-lg' : ''}" role="dialog" aria-modal="true">
         <div class="modal-header">
           <h3>${escapeHtml(title)}</h3>
-          <button class="modal-close" id="modal-close-btn" aria-label="Close">✕</button>
+          <button class="modal-close" id="modal-close-btn" aria-label="${escapeHtml(t('aria_close'))}">✕</button>
         </div>
         <div class="modal-body">${bodyHtml}</div>
       </div>
@@ -116,9 +116,9 @@ export function openAuthModal(initialMode = 'login', onSuccess) {
             <div class="form-group">
               <label>${escapeHtml(t('pref_lang_label'))}</label>
               <select name="preferred_language" class="form-control">
-                <option value="en" ${getLang() === 'en' ? 'selected' : ''}>English</option>
-                <option value="fr" ${getLang() === 'fr' ? 'selected' : ''}>Français</option>
-                <option value="ar" ${getLang() === 'ar' ? 'selected' : ''}>العربية</option>
+                <option value="en" ${getLang() === 'en' ? 'selected' : ''}>${escapeHtml(t('lang_english'))}</option>
+                <option value="fr" ${getLang() === 'fr' ? 'selected' : ''}>${escapeHtml(t('lang_french'))}</option>
+                <option value="ar" ${getLang() === 'ar' ? 'selected' : ''}>${escapeHtml(t('lang_arabic'))}</option>
               </select>
             </div>
           `
@@ -175,7 +175,7 @@ export function openBookingModal({ bootstrap, preselectedLiveId = null, preselec
       (ll) =>
         `<option value="${ll.id}" ${Number(preselectedLiveId) === ll.id ? 'selected' : ''}>
           ${escapeHtml(pickField(ll, 'title'))} (${escapeHtml(ll.scheduled_at.replace('T', ' '))}) — ${
-          ll.pricing_type === 'FREE' ? 'FREE' : `${ll.price_mad} MAD`
+          ll.pricing_type === 'FREE' ? escapeHtml(t('badge_free')) : `${ll.price_mad} ${escapeHtml(t('currency_mad'))}`
         }
         </option>`
     )
@@ -189,7 +189,7 @@ export function openBookingModal({ bootstrap, preselectedLiveId = null, preselec
     .map(
       (c) =>
         `<option value="${c.id}" ${Number(preselectedCourseId) === c.id ? 'selected' : ''}>
-          ${escapeHtml(pickField(c, 'title'))} (${c.pricing_type === 'FREE' ? 'FREE' : `${c.price_mad} MAD`})
+          ${escapeHtml(pickField(c, 'title'))} (${c.pricing_type === 'FREE' ? escapeHtml(t('badge_free')) : `${c.price_mad} ${escapeHtml(t('currency_mad'))}`})
         </option>`
     )
     .join('');

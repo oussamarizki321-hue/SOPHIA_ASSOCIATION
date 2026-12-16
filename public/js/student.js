@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { pickField, t } from './i18n.js';
+import { pickField, t, translateBookingType, translateStatus, translateResourceType, translateLevel } from './i18n.js';
 import {
   escapeHtml,
   showToast,
@@ -36,7 +36,7 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
                   return `
                     <div class="card">
                       <div class="card-top">
-                        <span class="badge badge-level">${escapeHtml(e.language_flag)} ${escapeHtml(pickField(e, 'language_name'))} • ${escapeHtml(e.level)}</span>
+                        <span class="badge badge-level">${escapeHtml(e.language_flag)} ${escapeHtml(pickField(e, 'language_name'))} • ${escapeHtml(translateLevel(e.level))}</span>
                         ${renderPricingBadge(e)}
                       </div>
                       <h3 class="card-title">${escapeHtml(pickField(e, 'title'))}</h3>
@@ -88,7 +88,7 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
               (c) => `
             <div class="card">
               <div class="card-top">
-                <span class="badge badge-level">${escapeHtml(c.language_flag)} ${escapeHtml(pickField(c, 'language_name'))} • ${escapeHtml(c.level)}</span>
+                <span class="badge badge-level">${escapeHtml(c.language_flag)} ${escapeHtml(pickField(c, 'language_name'))} • ${escapeHtml(translateLevel(c.level))}</span>
                 ${renderPricingBadge(c)}
               </div>
               <h3 class="card-title">${escapeHtml(pickField(c, 'title'))}</h3>
@@ -134,10 +134,10 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
                       (b) => `
                   <tr>
                     <td><strong>${escapeHtml(pickField(b, 'live_title') || pickField(b, 'course_title') || pickField(b, 'language_name') || t('booking_type_consult'))}</strong></td>
-                    <td>${escapeHtml(b.booking_type)}</td>
+                    <td>${escapeHtml(translateBookingType(b.booking_type))}</td>
                     <td>${escapeHtml((b.live_scheduled_at || b.requested_datetime || '').replace('T', ' '))}</td>
                     <td>${b.pricing_type === 'FREE' ? `<span class="badge badge-free">${escapeHtml(t('badge_free'))}</span>` : `${b.price_mad} ${escapeHtml(t('currency_mad'))}`}</td>
-                    <td><span class="badge badge-status-${escapeHtml(b.status)}">${escapeHtml(b.status)}</span></td>
+                    <td><span class="badge badge-status-${escapeHtml(b.status)}">${escapeHtml(translateStatus(b.status))}</span></td>
                     <td>
                       <div style="display:flex;gap:6px;flex-wrap:wrap;">
                         ${b.meeting_url ? `<a class="btn btn-success btn-sm" href="${escapeHtml(b.meeting_url)}" target="_blank" rel="noopener">${escapeHtml(t('stu_join_live'))}</a>` : ''}
@@ -219,21 +219,21 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
   } else if (activeTab === 'resources') {
     const resources = (bootstrap.resources || []).filter((r) => r.is_unlocked && r.url);
     tabContent = `
-      <h2 style="margin-top:0">📁 الموارد التعليمية</h2>
+      <h2 style="margin-top:0">📁 ${escapeHtml(t('stu_tab_resources'))}</h2>
       <div class="grid-3">
         ${resources.map((resource) => `
           <article class="card">
             <div class="card-top">
-              <span class="badge badge-level">${resource.resource_type === 'video' ? '🎬' : resource.resource_type === 'image' ? '🖼️' : resource.resource_type === 'file' ? '📄' : '🔗'} ${escapeHtml(resource.resource_type)}</span>
+              <span class="badge badge-level">${resource.resource_type === 'video' ? '🎬' : resource.resource_type === 'image' ? '🖼️' : resource.resource_type === 'file' ? '📄' : '🔗'} ${escapeHtml(translateResourceType(resource.resource_type))}</span>
             </div>
             <h3 class="card-title">${escapeHtml(pickField(resource, 'title'))}</h3>
             <p style="font-size:.82rem;color:var(--purple);font-weight:700;margin:0">${escapeHtml(pickField(resource, 'course_title'))}</p>
             <p class="card-desc">${escapeHtml(pickField(resource, 'description'))}</p>
             <div class="card-footer">
-              <a class="btn btn-primary btn-sm" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener" ${resource.resource_type === 'file' && resource.is_downloadable ? 'download' : ''}>${resource.resource_type === 'file' ? 'تنزيل / فتح' : 'فتح'}</a>
+              <a class="btn btn-primary btn-sm" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener" ${resource.resource_type === 'file' && resource.is_downloadable ? 'download' : ''}>${escapeHtml(resource.resource_type === 'file' ? t('resource_download_open') : t('resource_open'))}</a>
             </div>
           </article>
-        `).join('') || '<div class="alert-info" style="grid-column:1/-1">لا توجد موارد متاحة لدوراتك حالياً.</div>'}
+        `).join('') || `<div class="alert-info" style="grid-column:1/-1">${escapeHtml(t('resources_empty_student'))}</div>`}
       </div>
     `;
   } else if (activeTab === 'profile') {
@@ -256,9 +256,9 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
           <div class="form-group">
             <label>${escapeHtml(t('pref_lang_label'))}</label>
             <select name="preferred_language" class="form-control">
-              <option value="en" ${user.preferred_language === 'en' ? 'selected' : ''}>English</option>
-              <option value="fr" ${user.preferred_language === 'fr' ? 'selected' : ''}>Français</option>
-              <option value="ar" ${user.preferred_language === 'ar' ? 'selected' : ''}>العربية</option>
+              <option value="en" ${user.preferred_language === 'en' ? 'selected' : ''}>${escapeHtml(t('lang_english'))}</option>
+              <option value="fr" ${user.preferred_language === 'fr' ? 'selected' : ''}>${escapeHtml(t('lang_french'))}</option>
+              <option value="ar" ${user.preferred_language === 'ar' ? 'selected' : ''}>${escapeHtml(t('lang_arabic'))}</option>
             </select>
           </div>
           <div class="form-group">
@@ -280,7 +280,7 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
         </div>
         <button class="dash-nav-btn ${activeTab === 'courses' ? 'active' : ''}" data-student-tab="courses">📚 ${escapeHtml(t('stu_tab_courses'))}</button>
         <button class="dash-nav-btn ${activeTab === 'bookings' ? 'active' : ''}" data-student-tab="bookings">📅 ${escapeHtml(t('stu_tab_bookings'))}</button>
-        <button class="dash-nav-btn ${activeTab === 'resources' ? 'active' : ''}" data-student-tab="resources">📁 الموارد التعليمية</button>
+        <button class="dash-nav-btn ${activeTab === 'resources' ? 'active' : ''}" data-student-tab="resources">📁 ${escapeHtml(t('stu_tab_resources'))}</button>
         <button class="dash-nav-btn ${activeTab === 'certificates' ? 'active' : ''}" data-student-tab="certificates">🏆 ${escapeHtml(t('stu_tab_certs'))}</button>
         <button class="dash-nav-btn ${activeTab === 'profile' ? 'active' : ''}" data-student-tab="profile">👤 ${escapeHtml(t('stu_tab_profile'))}</button>
         <button class="dash-nav-btn" id="dash-back-home">🏠 ${escapeHtml(t('back_to_site'))}</button>
@@ -425,7 +425,7 @@ export function bindStudentEvents({ bootstrap, onTabChange, onRefresh, onNavigat
     const submit = e.submitter || e.target.querySelector('button[type="submit"]');
     if (submit.disabled) return;
     submit.disabled = true;
-    submit.textContent = 'جاري الحفظ...';
+    submit.textContent = t('saving');
     try {
       const payload = Object.fromEntries(new FormData(e.target).entries());
       if (!payload.password) delete payload.password;
@@ -435,7 +435,7 @@ export function bindStudentEvents({ bootstrap, onTabChange, onRefresh, onNavigat
     } catch (err) {
       showToast(err.message, 'error');
       submit.disabled = false;
-      submit.textContent = 'حفظ';
+      submit.textContent = t('btn_save');
     }
   });
 }

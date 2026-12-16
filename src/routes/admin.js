@@ -69,6 +69,9 @@ router.get('/overview', (req, res) => {
   const recent_bookings = db
     .prepare(
       `SELECT b.*, s.full_name AS student_name, s.email AS student_email,
+              l.name_en AS language_name_en, l.name_fr AS language_name_fr, l.name_ar AS language_name_ar,
+              c.title_en AS course_title_en, c.title_fr AS course_title_fr, c.title_ar AS course_title_ar,
+              ll.title_en AS live_title_en, ll.title_fr AS live_title_fr, ll.title_ar AS live_title_ar,
               l.name_en AS language_name, c.title_en AS course_title, ll.title_en AS live_title
        FROM bookings b
        JOIN students s ON s.id = b.student_id
@@ -182,7 +185,7 @@ router.get('/students/:id/details', (req, res) => {
 
   const enrollments = db
     .prepare(
-      `SELECT e.*, c.title_en,
+      `SELECT e.*, c.title_en, c.title_fr, c.title_ar,
               (SELECT COUNT(*) FROM recorded_lessons rl WHERE rl.course_id = c.id) AS total_lessons,
               (SELECT COUNT(*) FROM student_progress sp WHERE sp.student_id = e.student_id AND sp.course_id = c.id AND sp.completed = 1) AS completed_lessons
        FROM enrollments e
@@ -193,7 +196,9 @@ router.get('/students/:id/details', (req, res) => {
 
   const bookings = db
     .prepare(
-      `SELECT b.*, l.name_en AS language_name, c.title_en AS course_title, ll.title_en AS live_title
+      `SELECT b.*, l.name_en AS language_name_en, l.name_fr AS language_name_fr, l.name_ar AS language_name_ar,
+              c.title_en AS course_title_en, c.title_fr AS course_title_fr, c.title_ar AS course_title_ar,
+              ll.title_en AS live_title_en, ll.title_fr AS live_title_fr, ll.title_ar AS live_title_ar
        FROM bookings b
        LEFT JOIN languages l ON l.id = b.language_id
        LEFT JOIN courses c ON c.id = b.course_id
@@ -302,7 +307,8 @@ router.get('/courses', (req, res) => {
   const db = getDb();
   const courses = db
     .prepare(
-      `SELECT c.*, l.name_en AS language_name_en, l.flag AS language_flag
+      `SELECT c.*, l.name_en AS language_name_en, l.name_fr AS language_name_fr, l.name_ar AS language_name_ar,
+              l.flag AS language_flag
        FROM courses c
        JOIN languages l ON l.id = c.language_id
        ORDER BY c.id DESC`
@@ -407,7 +413,7 @@ router.get('/recorded-lessons', (req, res) => {
   const db = getDb();
   const lessons = db
     .prepare(
-      `SELECT rl.*, c.title_en AS course_title_en
+      `SELECT rl.*, c.title_en AS course_title_en, c.title_fr AS course_title_fr, c.title_ar AS course_title_ar
        FROM recorded_lessons rl
        JOIN courses c ON c.id = rl.course_id
        ORDER BY rl.course_id ASC, rl.sort_order ASC, rl.id ASC`
@@ -508,7 +514,8 @@ router.get('/resources', (req, res) => {
   const db = getDb();
   const resources = db
     .prepare(
-      `SELECT er.*, c.title_en AS course_title_en, rl.title_en AS lesson_title_en
+      `SELECT er.*, c.title_en AS course_title_en, c.title_fr AS course_title_fr, c.title_ar AS course_title_ar,
+              rl.title_en AS lesson_title_en, rl.title_fr AS lesson_title_fr, rl.title_ar AS lesson_title_ar
        FROM educational_resources er
        JOIN courses c ON c.id = er.course_id
        LEFT JOIN recorded_lessons rl ON rl.id = er.lesson_id
@@ -599,7 +606,7 @@ router.get('/live-lessons', (req, res) => {
   const db = getDb();
   const live_lessons = db
     .prepare(
-      `SELECT ll.*, l.name_en AS language_name_en,
+      `SELECT ll.*, l.name_en AS language_name_en, l.name_fr AS language_name_fr, l.name_ar AS language_name_ar,
               (SELECT COUNT(*) FROM bookings b WHERE b.live_lesson_id = ll.id AND b.status IN ('pending', 'approved')) AS booked_seats
        FROM live_lessons ll
        JOIN languages l ON l.id = ll.language_id
@@ -708,6 +715,9 @@ router.get('/bookings', (req, res) => {
   const bookings = db
     .prepare(
       `SELECT b.*, s.full_name AS student_name, s.email AS student_email, s.phone AS student_phone,
+              l.name_en AS language_name_en, l.name_fr AS language_name_fr, l.name_ar AS language_name_ar,
+              c.title_en AS course_title_en, c.title_fr AS course_title_fr, c.title_ar AS course_title_ar,
+              ll.title_en AS live_title_en, ll.title_fr AS live_title_fr, ll.title_ar AS live_title_ar,
               l.name_en AS language_name, c.title_en AS course_title, ll.title_en AS live_title
        FROM bookings b
        JOIN students s ON s.id = b.student_id
@@ -743,7 +753,7 @@ router.get('/tests', (req, res) => {
   const db = getDb();
   const tests = db
     .prepare(
-      `SELECT t.*, c.title_en AS course_title_en
+      `SELECT t.*, c.title_en AS course_title_en, c.title_fr AS course_title_fr, c.title_ar AS course_title_ar
        FROM tests t
        JOIN courses c ON c.id = t.course_id
        ORDER BY t.id DESC`
@@ -814,7 +824,8 @@ router.get('/certificates', (req, res) => {
   const db = getDb();
   const certificates = db
     .prepare(
-      `SELECT cert.*, s.full_name AS student_name, s.email AS student_email, c.title_en AS course_title_en
+      `SELECT cert.*, s.full_name AS student_name, s.email AS student_email,
+              c.title_en AS course_title_en, c.title_fr AS course_title_fr, c.title_ar AS course_title_ar
        FROM certificates cert
        JOIN students s ON s.id = cert.student_id
        JOIN courses c ON c.id = cert.course_id

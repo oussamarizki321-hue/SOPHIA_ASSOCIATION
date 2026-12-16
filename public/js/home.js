@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { t, pickField, getLang } from './i18n.js';
+import { t, pickField, getLang, translateResourceType, translateLevel } from './i18n.js';
 import {
   escapeHtml,
   showToast,
@@ -52,29 +52,29 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
           </div>
         </div>
 
-        <nav class="nav-links" aria-label="Main Navigation">
-          <a href="#/" class="nav-link" data-nav="/">${escapeHtml(t('nav_home'))}</a>
+        <nav class="nav-links" aria-label="${escapeHtml(t('aria_main_navigation'))}">
+          <a href="#/" class="nav-link ${route === '/' ? 'active' : ''}" data-nav="/">${escapeHtml(t('nav_home'))}</a>
           <a href="#languages" class="nav-link" data-scroll="languages">${escapeHtml(t('nav_languages'))}</a>
           <a href="#courses" class="nav-link" data-scroll="courses">${escapeHtml(t('nav_courses'))}</a>
           <a href="#recorded" class="nav-link" data-scroll="recorded">${escapeHtml(t('nav_recorded'))}</a>
-          <a href="#resources" class="nav-link" data-scroll="resources">الموارد التعليمية</a>
+          <a href="#resources" class="nav-link" data-scroll="resources">${escapeHtml(t('nav_resources'))}</a>
           <a href="#live" class="nav-link" data-scroll="live">${escapeHtml(t('nav_live'))}</a>
           <a href="#contact" class="nav-link" data-scroll="contact">${escapeHtml(t('nav_contact'))}</a>
         </nav>
 
         <div class="nav-actions">
-          <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <div class="lang-switcher" role="group" aria-label="${escapeHtml(t('aria_language_switcher'))}">
             <button class="lang-btn ${currentLang === 'ar' ? 'active' : ''}" data-set-lang="ar">AR</button>
             <button class="lang-btn ${currentLang === 'fr' ? 'active' : ''}" data-set-lang="fr">FR</button>
             <button class="lang-btn ${currentLang === 'en' ? 'active' : ''}" data-set-lang="en">EN</button>
           </div>
-          <button class="theme-toggle" data-theme-toggle aria-label="${typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}">
+          <button class="theme-toggle" data-theme-toggle aria-label="${escapeHtml(t(typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? 'theme_to_light' : 'theme_to_dark'))}">
             ${typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'}
           </button>
           <div class="desktop-only">
             ${authButtons}
           </div>
-          <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Menu">☰</button>
+          <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="${escapeHtml(t('aria_menu'))}">☰</button>
         </div>
       </div>
 
@@ -83,7 +83,7 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
         <a href="#languages" class="nav-link" data-scroll="languages">${escapeHtml(t('nav_languages'))}</a>
         <a href="#courses" class="nav-link" data-scroll="courses">${escapeHtml(t('nav_courses'))}</a>
         <a href="#recorded" class="nav-link" data-scroll="recorded">${escapeHtml(t('nav_recorded'))}</a>
-        <a href="#resources" class="nav-link" data-scroll="resources">الموارد التعليمية</a>
+        <a href="#resources" class="nav-link" data-scroll="resources">${escapeHtml(t('nav_resources'))}</a>
         <a href="#live" class="nav-link" data-scroll="live">${escapeHtml(t('nav_live'))}</a>
         <a href="#contact" class="nav-link" data-scroll="contact">${escapeHtml(t('nav_contact'))}</a>
         <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
@@ -103,6 +103,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
     : courses;
 
   const whatsappClean = (settings.whatsapp_number || '').replace(/[^\d]/g, '');
+  const contactAddress = pickField(settings, 'contact_address') || settings.contact_address || '';
   const rawHeroTitle = pickField(settings, 'hero_title') || '';
   const dashIdx = rawHeroTitle.indexOf('—');
   const heroTitleHtml =
@@ -199,7 +200,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
                 (c) => `
               <article class="card">
                 <div class="card-top">
-                  <span class="badge badge-level">${escapeHtml(c.language_flag)} ${escapeHtml(pickField(c, 'language_name'))} • ${escapeHtml(c.level)}</span>
+                  <span class="badge badge-level">${escapeHtml(c.language_flag)} ${escapeHtml(pickField(c, 'language_name'))} • ${escapeHtml(translateLevel(c.level))}</span>
                   ${renderPricingBadge(c, customJson)}
                 </div>
                 <h3 class="card-title">${escapeHtml(pickField(c, 'title'))}</h3>
@@ -255,28 +256,28 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
       <section class="section section-alt" id="resources">
         <div class="container">
           <div class="section-header">
-            <span class="section-eyebrow">مكتبة التعلم</span>
-            <h2>الموارد التعليمية</h2>
-            <p>روابط وصور وملفات مرتبطة بالدورات والدروس.</p>
+            <span class="section-eyebrow">${escapeHtml(t('resource_library', customJson))}</span>
+            <h2>${escapeHtml(t('resource_section_title', customJson))}</h2>
+            <p>${escapeHtml(t('resource_section_description', customJson))}</p>
           </div>
           <div class="grid-3">
             ${resources
               .map((resource) => `
                 <article class="card">
                   <div class="card-top">
-                    <span class="badge badge-level">${resource.resource_type === 'video' ? '🎬' : resource.resource_type === 'image' ? '🖼️' : resource.resource_type === 'file' ? '📄' : '🔗'} ${escapeHtml(resource.resource_type)}</span>
+                    <span class="badge badge-level">${resource.resource_type === 'video' ? '🎬' : resource.resource_type === 'image' ? '🖼️' : resource.resource_type === 'file' ? '📄' : '🔗'} ${escapeHtml(translateResourceType(resource.resource_type))}</span>
                   </div>
                   <h3 class="card-title">${escapeHtml(pickField(resource, 'title'))}</h3>
                   <p style="font-size:.82rem;color:var(--purple);font-weight:700;margin:0">${escapeHtml(pickField(resource, 'course_title'))}</p>
                   <p class="card-desc">${escapeHtml(pickField(resource, 'description'))}</p>
                   <div class="card-footer">
                     ${resource.is_unlocked && resource.url
-                      ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener" ${resource.resource_type === 'file' && resource.is_downloadable ? 'download' : ''}>${resource.resource_type === 'file' ? 'تنزيل / فتح' : 'فتح المورد'}</a>`
-                      : `<span class="badge badge-paid">يتطلب صلاحية الدورة</span>`}
+                      ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener" ${resource.resource_type === 'file' && resource.is_downloadable ? 'download' : ''}>${escapeHtml(resource.resource_type === 'file' ? t('resource_download_open', customJson) : t('resource_open', customJson))}</a>`
+                      : `<span class="badge badge-paid">${escapeHtml(t('resource_locked', customJson))}</span>`}
                   </div>
                 </article>
               `)
-              .join('') || '<div class="alert-info" style="grid-column:1/-1">لا توجد موارد منشورة حالياً.</div>'}
+              .join('') || `<div class="alert-info" style="grid-column:1/-1">${escapeHtml(t('resources_empty', customJson))}</div>`}
           </div>
         </div>
       </section>
@@ -421,7 +422,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
               <h3 class="card-title">${escapeHtml(settings.site_name || 'SOFIA LANGUAGES')}</h3>
               <p class="card-desc">${escapeHtml(pickField(settings, 'about_text'))}</p>
               <div style="display:flex;flex-direction:column;gap:8px;font-size:0.92rem;">
-                <span>📍 ${escapeHtml(settings.contact_address || '')}</span>
+                <span>📍 ${escapeHtml(contactAddress)}</span>
                 <span>✉️ <a href="mailto:${escapeHtml(settings.contact_email || '')}">${escapeHtml(settings.contact_email || '')}</a></span>
               </div>
               <div style="margin-top:8px;">
@@ -463,7 +464,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
             <h4 style="margin:0 0 10px;color:#fff;">${escapeHtml(t('nav_contact', customJson))}</h4>
             <div style="display:flex;flex-direction:column;gap:6px;font-size:0.9rem;">
               <span>${escapeHtml(settings.contact_email || '')}</span>
-              <span>${escapeHtml(settings.contact_address || '')}</span>
+              <span>${escapeHtml(contactAddress)}</span>
               ${settings.facebook_url ? `<a href="${escapeHtml(settings.facebook_url)}" target="_blank" rel="noopener">Facebook</a>` : ''}
               ${settings.instagram_url ? `<a href="${escapeHtml(settings.instagram_url)}" target="_blank" rel="noopener">Instagram</a>` : ''}
               ${settings.youtube_url ? `<a href="${escapeHtml(settings.youtube_url)}" target="_blank" rel="noopener">YouTube</a>` : ''}
@@ -483,7 +484,7 @@ export function bindHomeEvents({ bootstrap, onRefresh, onNavigate }) {
     if (bootstrap.auth.authenticated && bootstrap.auth.role === 'student') {
       fn();
     } else if (bootstrap.auth.authenticated && bootstrap.auth.role === 'admin') {
-      showToast('You are signed in as Admin. Switch to a student account to enroll/book as a student.', 'info');
+      showToast(t('admin_student_account_hint'), 'info');
     } else {
       openAuthModal('login', () => onRefresh().then(fn));
     }
