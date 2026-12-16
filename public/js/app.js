@@ -54,6 +54,10 @@ function handleLogoTrigger() {
     }
     return;
   }
+  if (state.route !== '/') {
+    navigate('/');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   state.logoTimer = setTimeout(() => {
     state.logoClicks = 0;
   }, 3000);

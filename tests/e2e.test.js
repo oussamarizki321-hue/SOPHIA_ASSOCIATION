@@ -86,6 +86,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(offlineIndex, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
+    assert.match(offlineIndex, /<a class="brand" href="#home"/);
     assert.match(offlineIndex, /id="theme-toggle"/);
     assert.match(offlineIndex, /localStorage\.setItem\('sofia-theme', nextTheme\)/);
     assert.match(offlineIndex, /class="hero-bottom-bar-mobile"/);
@@ -103,7 +104,9 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
       assert.equal(content.includes('sophiaassociation@2026'), false, `Secret leaked in ${f}`);
     }
     const homeJs = fs.readFileSync(path.resolve(__dirname, '../public/js/home.js'), 'utf8');
+    const appJs = fs.readFileSync(path.resolve(__dirname, '../public/js/app.js'), 'utf8');
     const styles = fs.readFileSync(path.resolve(__dirname, '../public/css/styles.css'), 'utf8');
+    assert.match(appJs, /if \(state\.route !== '\/'\) \{\s*navigate\('\/'\);\s*\}\s*window\.scrollTo\(\{\s*top: 0,\s*behavior: 'smooth'\s*\}\);/);
     assert.match(homeJs, /class="grid-2 course-grid"/);
     assert.match(styles, /@media \(max-width: 768px\) \{[\s\S]*?\.course-grid \.card-footer \.btn \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
