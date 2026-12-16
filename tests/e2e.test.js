@@ -86,6 +86,10 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(offlineIndex, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
+    assert.match(offlineIndex, /id="theme-toggle"/);
+    assert.match(offlineIndex, /localStorage\.setItem\('sofia-theme', nextTheme\)/);
+    assert.match(offlineIndex, /class="hero-bottom-bar-mobile"/);
+    assert.match(offlineIndex, /class="grid-2 course-grid" id="course-cards"/);
     assert.match(offlineIndex, /images\/sophia-logo\.jpg/);
     assert.match(offlineIndex, /favicon-sofia\.ico\?v=2/);
     assert.doesNotMatch(offlineIndex, /type="module"/);

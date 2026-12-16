@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,6 +13,16 @@
   <link id="site-apple-touch-icon" rel="apple-touch-icon" sizes="180x180" />
   <link id="site-styles" rel="stylesheet" />
   <script>
+    (() => {
+      const savedLanguage = localStorage.getItem('sofia_ui_lang_v2');
+      const language = ['ar', 'en', 'fr'].includes(savedLanguage) ? savedLanguage : 'ar';
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.setAttribute(
+        'data-theme',
+        localStorage.getItem('sofia-theme') === 'dark' ? 'dark' : 'light'
+      );
+    })();
     window.sofiaAssetBase = window.location.protocol === 'file:' ? './public/' : '/';
     document.getElementById('site-favicon').href = window.sofiaAssetBase + 'images/favicon-sofia-32.png?v=2';
     document.getElementById('site-favicon-ico').href = window.sofiaAssetBase + 'images/favicon-sofia.ico?v=2';
@@ -59,6 +69,7 @@
           <button class="lang-btn" type="button" data-language="fr">FR</button>
           <button class="lang-btn active" type="button" data-language="en">EN</button>
         </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">🌙</button>
         <div class="desktop-only" style="display:flex;gap:8px;align-items:center;">
           <button class="btn btn-outline btn-sm" type="button" data-offline-action="login" data-i18n="login">Student Login</button>
           <button class="btn btn-primary btn-sm" type="button" data-offline-action="register" data-i18n="register">Register</button>
@@ -86,7 +97,7 @@
       <div class="container hero-main-area">
         <div class="hero-content-wrap">
           <div class="hero-tagline">✨ <span data-i18n="tagline">تعلّم اللغات. افتح آفاقاً جديدة.</span></div>
-          <h1><span class="hero-gold" data-i18n="heroTitleLead">Sofia Association —</span><br /><span data-i18n="heroTitleTail">Academic Support & Foreign Languages</span></h1>
+          <h1><span class="hero-gold" data-i18n="heroTitleLead">جمعية صوفيا</span><span class="hero-title-separator"> — </span><br /><span class="hero-title-secondary" data-i18n="heroTitleTail">الدعم المدرسي واللغات الأجنبية</span></h1>
           <p class="hero-subtitle" data-i18n="heroSubtitle">مقرها في تنغير، المغرب. أتقن اللغات عبر دروس مباشرة ومسجلة.</p>
           <div class="hero-cta">
             <a class="btn btn-gold" href="#courses">▶ <span data-i18n="startLearning">ابدأ التعلّم</span> ›</a>
@@ -100,6 +111,35 @@
           <div class="hero-stat">🌍 <span data-i18n="statLanguages">أربع لغات</span></div>
           <div class="hero-stat">🏆 <span data-i18n="statAssessments">تقييمات وشهادات</span></div>
           <div class="hero-stat">📈 <span data-i18n="statProgress">تتبع التقدم</span></div>
+        </div>
+      </div>
+      <div class="hero-bottom-bar-mobile">
+        <div class="container">
+          <div class="hero-highlights">
+            <div class="hero-stat">
+              <svg class="hero-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
+                <path d="M5 13h2v7H6a3 3 0 0 1-3-3v-1a3 3 0 0 1 2-3Z" />
+                <path d="M19 13h-2v7h1a3 3 0 0 0 3-3v-1a3 3 0 0 0-2-3Z" />
+              </svg>
+              <span data-i18n="mobileStatSupport">دعم مستمر ومواكبة دائمة</span>
+            </div>
+            <div class="hero-stat">
+              <svg class="hero-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="6" />
+                <path d="m8 13-1 9 5-3 5 3-1-9" />
+                <path d="m10 8 1.3 1.3L14 7" />
+              </svg>
+              <span data-i18n="mobileStatCertificates">شهادات معتمدة</span>
+            </div>
+            <div class="hero-stat">
+              <svg class="hero-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5.6 6.5h12.8M5.6 17.5h12.8" />
+              </svg>
+              <span data-i18n="mobileStatLanguages">تعلم بعدة لغات بأسلوب عصري</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -123,7 +163,7 @@
           <p data-i18n="coursesSubtitle">تعلّم خطوة بخطوة مع أهداف واضحة ودروس وتقييمات.</p>
         </div>
         <div class="filter-pills" id="course-filters"></div>
-        <div class="grid-2" id="course-cards"></div>
+        <div class="grid-2 course-grid" id="course-cards"></div>
       </div>
     </section>
 
@@ -255,10 +295,13 @@
         tagline: 'تعلّم اللغات. افتح آفاقاً جديدة.', navHome: 'الرئيسية', navLanguages: 'اللغات', navCourses: 'الدورات',
         navRecorded: 'الدروس المسجلة', navLive: 'حصص مباشرة', navContact: 'تواصل معنا',
         login: 'دخول الطالب', register: 'تسجيل جديد',
-        heroTitleLead: 'جمعية صوفيا —', heroTitleTail: 'الدعم المدرسي واللغات الأجنبية',
+        themeToDark: 'تفعيل الوضع الداكن', themeToLight: 'تفعيل الوضع الفاتح',
+        heroTitleLead: 'جمعية صوفيا', heroTitleTail: 'الدعم المدرسي واللغات الأجنبية',
         heroSubtitle: 'مقرها في تنغير (جهة درعة تافيلالت، المغرب). أتقن الفرنسية والإنجليزية والإسبانية والألمانية عبر دروس مباشرة ومسجلة واختبارات تفاعلية وشهادات معتمدة.',
         startLearning: 'ابدأ التعلّم', contactUs: 'تواصل معنا', statLive: 'دروس مباشرة ومسجلة', statLanguages: 'أربع لغات',
-        statAssessments: 'تقييمات وشهادات', statProgress: 'تتبع التقدم', languagesEyebrow: 'اللغات التي ندرّسها',
+        statAssessments: 'تقييمات وشهادات', statProgress: 'تتبع التقدم',
+        mobileStatSupport: 'دعم مستمر ومواكبة دائمة', mobileStatCertificates: 'شهادات معتمدة',
+        mobileStatLanguages: 'تعلم بعدة لغات بأسلوب عصري', languagesEyebrow: 'اللغات التي ندرّسها',
         languagesTitle: 'اختر رحلتك اللغوية', languagesSubtitle: 'برامج منظمة للتميز الدراسي والتطور المهني والتواصل بثقة.',
         coursesEyebrow: 'دورات مميزة', coursesTitle: 'دورات تعليمية منظمة',
         coursesSubtitle: 'تعلّم خطوة بخطوة مع أهداف واضحة ودروس وتقييمات.', recordedEyebrow: 'مكتبة عند الطلب',
@@ -308,10 +351,13 @@
         tagline: 'Learn Languages. Open New Worlds.', navHome: 'Home', navLanguages: 'Languages', navCourses: 'Courses',
         navRecorded: 'Recorded Lessons', navLive: 'Live Classes', navContact: 'Contact',
         login: 'Student Login', register: 'Register',
-        heroTitleLead: 'Sofia Association —', heroTitleTail: 'Academic Support & Foreign Languages',
+        themeToDark: 'Enable dark mode', themeToLight: 'Enable light mode',
+        heroTitleLead: 'Sofia Association', heroTitleTail: 'Academic Support & Foreign Languages',
         heroSubtitle: 'Based in Tinghir, Morocco. Master French, English, Spanish, and German through live and recorded lessons.',
         startLearning: 'Start Learning', contactUs: 'Contact Us', statLive: 'Live & Recorded Classes',
         statLanguages: 'Four Languages', statAssessments: 'Assessments & Certificates', statProgress: 'Progress Tracking',
+        mobileStatSupport: 'Continuous support and guidance', mobileStatCertificates: 'Accredited certificates',
+        mobileStatLanguages: 'Modern multilingual learning',
         languagesEyebrow: 'Languages Taught', languagesTitle: 'Choose Your Language Journey',
         languagesSubtitle: 'Structured programs for academic excellence, career growth, and real-world fluency.',
         coursesEyebrow: 'Featured Courses', coursesTitle: 'Structured Online Courses',
@@ -363,10 +409,13 @@
         tagline: 'Apprenez les langues. Ouvrez de nouveaux horizons.', navHome: 'Accueil', navLanguages: 'Langues',
         navCourses: 'Cours', navRecorded: 'Leçons enregistrées', navLive: 'Cours en direct', navContact: 'Contact',
         login: 'Connexion Étudiant', register: 'Inscription',
-        heroTitleLead: 'Association Sofia —', heroTitleTail: 'Soutien Scolaire & Langues Étrangères',
+        themeToDark: 'Activer le mode sombre', themeToLight: 'Activer le mode clair',
+        heroTitleLead: 'Association Sofia', heroTitleTail: 'Soutien Scolaire & Langues Étrangères',
         heroSubtitle: 'Basée à Tinghir, au Maroc. Maîtrisez le français, l’anglais, l’espagnol et l’allemand grâce aux cours en direct et enregistrés.',
         startLearning: 'Commencer', contactUs: 'Nous contacter', statLive: 'Cours en direct et enregistrés',
         statLanguages: 'Quatre langues', statAssessments: 'Évaluations et certificats', statProgress: 'Suivi des progrès',
+        mobileStatSupport: 'Accompagnement continu', mobileStatCertificates: 'Certificats reconnus',
+        mobileStatLanguages: 'Apprentissage multilingue moderne',
         languagesEyebrow: 'Langues enseignées', languagesTitle: 'Choisissez votre parcours linguistique',
         languagesSubtitle: 'Des programmes structurés pour réussir vos études, votre carrière et communiquer avec aisance.',
         coursesEyebrow: 'Cours proposés', coursesTitle: 'Cours en ligne structurés',
@@ -452,6 +501,15 @@
     const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     const mailto = (subject) => `mailto:contact@sofialanguages.com?subject=${encodeURIComponent(subject)}`;
     const priceBadge = (price) => `<span class="badge ${price ? 'badge-paid' : 'badge-free'}">${price ? `${t('paid')} · ${price} ${t('mad')}` : t('free')}</span>`;
+
+    function syncThemeToggle() {
+      const button = document.getElementById('theme-toggle');
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const label = t(isDark ? 'themeToLight' : 'themeToDark');
+      button.textContent = isDark ? '☀️' : '🌙';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
 
     function renderLanguages() {
       document.getElementById('language-cards').innerHTML = languages.map((item) => `
@@ -541,6 +599,7 @@
       document.querySelectorAll('[data-language]').forEach((button) => {
         button.classList.toggle('active', button.dataset.language === language);
       });
+      syncThemeToggle();
       renderLanguages();
       renderCourses();
       renderLessons();
@@ -557,6 +616,12 @@
 
     document.querySelectorAll('[data-language]').forEach((button) => {
       button.addEventListener('click', () => setLanguage(button.dataset.language));
+    });
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      localStorage.setItem('sofia-theme', nextTheme);
+      syncThemeToggle();
     });
     document.addEventListener('click', (event) => {
       const filter = event.target.closest('[data-filter-language]');
