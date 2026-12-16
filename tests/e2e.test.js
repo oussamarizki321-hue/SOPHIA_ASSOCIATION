@@ -56,6 +56,13 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(roundLogo.status, 200);
     assert.match(roundLogo.headers.get('content-type'), /image\/svg\+xml/);
     assert.match(await roundLogo.text(), /clipPath/);
+    const mobileHero = await fetch(`${baseUrl}/images/hero-mobile-poster.png`);
+    assert.equal(mobileHero.status, 200);
+    assert.match(mobileHero.headers.get('content-type'), /image\/png/);
+    assert.deepEqual(
+      Array.from(new Uint8Array(await mobileHero.arrayBuffer()).slice(0, 8)),
+      [137, 80, 78, 71, 13, 10, 26, 10]
+    );
     for (const size of [16, 32, 48, 180]) {
       const icon = await fetch(`${baseUrl}/images/favicon-sofia-${size}.png`);
       assert.equal(icon.status, 200);
@@ -96,6 +103,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(homeJs, /return '\/images\/sophia-logo\.jpg'/);
     assert.match(styles, /\.grid-4,\s*\.grid-3,\s*\.grid-2 \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
     assert.match(styles, /aspect-ratio: 16 \/ 9;/);
+    assert.match(styles, /@media \(max-width: 600px\) \{[\s\S]*?aspect-ratio: 941 \/ 1672;[\s\S]*?hero-mobile-poster\.png/);
     assert.match(styles, /background-size: contain;/);
   });
 
