@@ -89,7 +89,10 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
     assert.match(styles, /\.nav-links,\s*\.nav-actions \.desktop-only \{\s*display: none !important;/);
     assert.match(styles, /\.nav-links > \.nav-link \{[\s\S]*?border-radius: 9px;/);
-    assert.match(styles, /\.nav-links > \.nav-link:hover \{[\s\S]*?background: var\(--surface-alt\);/);
+    assert.match(styles, /\.nav-links > \.nav-link \+ \.nav-link::after/);
+    assert.match(styles, /\.nav-links > \.nav-link\.active/);
+    assert.match(styles, /\.nav-links > \.nav-link::before \{[\s\S]*?opacity: 0;/);
+    assert.match(styles, /\.nav-links > \.nav-link:hover::before,[\s\S]*?opacity: 1;/);
     assert.match(homeJs, /return '\/images\/sophia-logo\.jpg'/);
     assert.match(styles, /\.grid-4,\s*\.grid-3,\s*\.grid-2 \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
     assert.match(styles, /aspect-ratio: 16 \/ 9;/);
