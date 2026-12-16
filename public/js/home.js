@@ -108,7 +108,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
   const dashIdx = rawHeroTitle.indexOf('—');
   const heroTitleHtml =
     dashIdx !== -1
-      ? `<span class="hero-gold">${escapeHtml(rawHeroTitle.slice(0, dashIdx + 1))}</span><br>${escapeHtml(rawHeroTitle.slice(dashIdx + 1).trim())}`
+      ? `<span class="hero-gold">${escapeHtml(rawHeroTitle.slice(0, dashIdx).trim())}</span><span class="hero-title-separator"> — </span><br><span class="hero-title-secondary">${escapeHtml(rawHeroTitle.slice(dashIdx + 1).trim())}</span>`
       : escapeHtml(rawHeroTitle);
 
   const heroBgUrl =
@@ -139,6 +139,35 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
               <div class="hero-stat">🌍 ${escapeHtml(t('hero_stat_2', customJson))}</div>
               <div class="hero-stat">🏆 ${escapeHtml(t('hero_stat_3', customJson))}</div>
               <div class="hero-stat">📈 ${escapeHtml(t('hero_stat_4', customJson))}</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-bottom-bar-mobile">
+          <div class="container">
+            <div class="hero-highlights">
+              <div class="hero-stat">
+                <svg class="hero-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
+                  <path d="M5 13h2v7H6a3 3 0 0 1-3-3v-1a3 3 0 0 1 2-3Z" />
+                  <path d="M19 13h-2v7h1a3 3 0 0 0 3-3v-1a3 3 0 0 0-2-3Z" />
+                </svg>
+                <span>${escapeHtml(t('hero_mobile_stat_support', customJson))}</span>
+              </div>
+              <div class="hero-stat">
+                <svg class="hero-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="6" />
+                  <path d="m8 13-1 9 5-3 5 3-1-9" />
+                  <path d="m10 8 1.3 1.3L14 7" />
+                </svg>
+                <span>${escapeHtml(t('hero_mobile_stat_certificates', customJson))}</span>
+              </div>
+              <div class="hero-stat">
+                <svg class="hero-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5.6 6.5h12.8M5.6 17.5h12.8" />
+                </svg>
+                <span>${escapeHtml(t('hero_mobile_stat_languages', customJson))}</span>
+              </div>
             </div>
           </div>
         </div>
