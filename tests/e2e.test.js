@@ -86,7 +86,8 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(offlineIndex, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
-    assert.match(offlineIndex, /<a class="brand" href="#home"/);
+    assert.match(offlineIndex, /<div class="brand" id="offline-brand-trigger"/);
+    assert.match(offlineIndex, /offlineBrandClicks >= 5/);
     assert.match(offlineIndex, /id="theme-toggle"/);
     assert.match(offlineIndex, /localStorage\.setItem\('sofia-theme', nextTheme\)/);
     assert.match(offlineIndex, /class="hero-bottom-bar-mobile"/);

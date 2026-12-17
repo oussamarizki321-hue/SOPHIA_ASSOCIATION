@@ -48,13 +48,13 @@
 <body>
   <header class="navbar">
     <div class="container navbar-inner">
-      <a class="brand" href="#home" aria-label="SOFIA LANGUAGES">
+      <div class="brand" id="offline-brand-trigger" role="button" tabindex="0" aria-label="SOFIA LANGUAGES">
         <img class="brand-logo site-logo" alt="SOFIA LANGUAGES" />
         <span class="brand-text">
           <span class="brand-name">SOFIA LANGUAGES</span>
           <span class="brand-sub" data-i18n="tagline">تعلّم اللغات. افتح آفاقاً جديدة.</span>
         </span>
-      </a>
+      </div>
       <nav class="nav-links" aria-label="Main navigation">
         <a class="nav-link" href="#home" data-i18n="navHome">الرئيسية</a>
         <a class="nav-link" href="#languages" data-i18n="navLanguages">اللغات</a>
@@ -616,6 +616,32 @@
 
     document.querySelectorAll('[data-language]').forEach((button) => {
       button.addEventListener('click', () => setLanguage(button.dataset.language));
+    });
+    const offlineBrand = document.getElementById('offline-brand-trigger');
+    let offlineBrandClicks = 0;
+    let offlineBrandTimer = null;
+    const activateOfflineBrand = () => {
+      offlineBrandClicks += 1;
+      clearTimeout(offlineBrandTimer);
+      if (offlineBrandClicks >= 5) {
+        offlineBrandClicks = 0;
+        if (window.location.protocol === 'file:') {
+          window.location.href = './public/index.html';
+        } else {
+          window.location.href = '/admin';
+        }
+        return;
+      }
+      offlineBrandTimer = setTimeout(() => {
+        offlineBrandClicks = 0;
+      }, 3000);
+    };
+    offlineBrand?.addEventListener('click', activateOfflineBrand);
+    offlineBrand?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activateOfflineBrand();
+      }
     });
     document.getElementById('theme-toggle').addEventListener('click', () => {
       const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
