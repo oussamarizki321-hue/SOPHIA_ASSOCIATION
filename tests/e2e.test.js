@@ -107,12 +107,14 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const homeJs = fs.readFileSync(path.resolve(__dirname, '../public/js/home.js'), 'utf8');
     const appJs = fs.readFileSync(path.resolve(__dirname, '../public/js/app.js'), 'utf8');
     const styles = fs.readFileSync(path.resolve(__dirname, '../public/css/styles.css'), 'utf8');
+    const i18n = fs.readFileSync(path.resolve(__dirname, '../public/js/i18n.js'), 'utf8');
     assert.doesNotMatch(appJs, /if \(state\.route !== '\/'\) \{\s*navigate\('\/'\);\s*\}\s*window\.scrollTo/);
     assert.match(homeJs, /class="grid-2 course-grid"/);
     assert.match(styles, /@media \(max-width: 768px\) \{[\s\S]*?\.course-grid \.card-footer \.btn \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
     assert.match(styles, /\.nav-links,\s*\.nav-actions \.desktop-only \{\s*display: none !important;/);
-    assert.match(styles, /\.navbar-inner \{\s*display: flex;/);
+    assert.match(styles, /\.navbar-inner \{\s*display: grid;[\s\S]*?grid-template-areas: "brand nav actions";/);
+    assert.match(styles, /@media \(min-width: 1025px\) \{[\s\S]*?grid-template-areas:[\s\S]*?"nav nav";[\s\S]*?\.nav-links \{[\s\S]*?flex-wrap: wrap;/);
     assert.match(styles, /@media \(min-width: 769px\) and \(max-width: 1024px\) \{[\s\S]*?\.nav-links \{ display: none; \}/);
     assert.match(styles, /\.nav-links > \.nav-link \{[\s\S]*?border-radius: 9px;/);
     assert.match(styles, /\.nav-links > \.nav-link \+ \.nav-link::after/);
@@ -120,6 +122,11 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(styles, /\.nav-links > \.nav-link::before \{[\s\S]*?opacity: 0;/);
     assert.match(styles, /\.nav-links > \.nav-link:hover::before,[\s\S]*?opacity: 1;/);
     assert.match(homeJs, /return '\/images\/sophia-logo\.jpg'/);
+    assert.match(i18n, /nav_recorded: 'Leçons vidéo'/);
+    assert.match(i18n, /nav_resources: 'Ressources pédagogiques'/);
+    assert.match(i18n, /nav_live: 'Cours en direct'/);
+    assert.match(i18n, /btn_login: 'Connexion étudiant'/);
+    assert.match(i18n, /btn_register: 'Inscription'/);
     assert.match(styles, /\.grid-4,\s*\.grid-3,\s*\.grid-2 \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
     assert.match(styles, /aspect-ratio: 16 \/ 9;/);
     assert.match(styles, /@media \(max-width: 600px\) \{[\s\S]*?aspect-ratio: 941 \/ 1672;[\s\S]*?hero-mobile-poster\.png/);
