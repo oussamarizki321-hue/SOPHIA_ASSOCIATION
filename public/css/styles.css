@@ -174,9 +174,9 @@ textarea {
 }
 
 .navbar-inner {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
   min-height: 76px;
 }
@@ -243,18 +243,17 @@ textarea {
 .nav-links {
   display: flex;
   align-items: center;
-  justify-content: space-evenly;
-  gap: clamp(2px, 0.35vw, 8px);
+  gap: 12px;
   min-width: 0;
-  width: 100%;
+  flex: 1 1 auto;
+  justify-content: center;
 }
 
 .nav-links > .nav-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: max-content;
-  padding: 7px clamp(4px, 0.45vw, 9px);
+  padding: 7px 9px;
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
@@ -322,7 +321,7 @@ textarea {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: max-content;
+  flex: 0 0 auto;
 }
 
 .nav-actions .desktop-only {
@@ -391,21 +390,6 @@ textarea {
   display: flex;
 }
 
-.mobile-drawer > .nav-link {
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  padding: 10px 12px;
-  border-radius: 10px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.mobile-drawer > .nav-link:hover,
-.mobile-drawer > .nav-link.active {
-  background: var(--surface-alt);
-}
 
 /* Redesigned Modern Buttons */
 .btn {
@@ -1200,20 +1184,17 @@ th {
   .brand { gap: 8px; }
   .brand-logo { width: 40px; height: 40px; }
   .brand-name { font-size: 0.95rem; }
-  .nav-link { font-size: clamp(0.76rem, 0.62vw, 0.88rem); }
+  .nav-links { gap: 10px; }
+  .nav-link { font-size: 0.78rem; }
   .nav-actions { gap: 5px; }
   .nav-actions .desktop-only { gap: 5px; }
   .nav-actions .btn-sm { padding: 6px 9px; font-size: 0.76rem; }
   .lang-btn { padding: 6px 7px; }
 }
 
-@media (min-width: 769px) and (max-width: 1499px) {
+@media (min-width: 769px) and (max-width: 1024px) {
   .nav-links { display: none; }
   .mobile-menu-btn { display: inline-flex; }
-  .nav-actions .desktop-only { display: none !important; }
-}
-
-@media (min-width: 769px) and (max-width: 1300px) {
   .nav-actions .desktop-only { display: none !important; }
 }
 
@@ -1473,15 +1454,11 @@ th {
 
 @media (max-width: 420px) {
   .container { padding-inline: 16px; }
-  .navbar-inner { grid-template-columns: minmax(0, 1fr) max-content; gap: 4px; }
-  .brand { gap: 6px; }
-  .brand-name { font-size: 0.78rem; }
-  .brand-logo { width: 36px; height: 36px; }
-  .nav-actions { gap: 3px; }
-  .lang-switcher { gap: 0; padding: 2px; }
-  .lang-btn { min-width: 28px; padding: 5px 4px; }
-  .theme-toggle { width: 34px; height: 34px; flex-basis: 34px; }
-  .mobile-menu-btn { width: 34px; height: 34px; padding: 0; justify-content: center; align-items: center; }
+  .brand-name { font-size: 0.88rem; }
+  .brand-logo { width: 40px; height: 40px; }
+  .nav-actions { gap: 4px; }
+  .lang-btn { padding-inline: 6px; }
+  .mobile-menu-btn { padding: 6px 8px; }
   .card { padding: 18px; }
   .hero { min-height: 0; }
   .hero h1 { font-size: clamp(1.12rem, 5.2vw, 1.4rem); }
@@ -1496,12 +1473,3 @@ th {
   .toast { max-width: none; }
 }
 
-@media (max-width: 360px) {
-  .brand { gap: 4px; }
-  .brand-name { font-size: 0.72rem; }
-  .brand-logo { width: 34px; height: 34px; }
-  .lang-btn { min-width: 26px; padding-inline: 3px; }
-  .theme-toggle { width: 32px; height: 32px; flex-basis: 32px; }
-  .mobile-menu-btn { width: 32px; height: 32px; }
-  .nav-actions { gap: 2px; }
-}
