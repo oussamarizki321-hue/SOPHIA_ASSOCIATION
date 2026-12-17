@@ -60,6 +60,7 @@
         <a class="nav-link" href="#languages" data-i18n="navLanguages">اللغات</a>
         <a class="nav-link" href="#courses" data-i18n="navCourses">الدورات</a>
         <a class="nav-link" href="#recorded" data-i18n="navRecorded">الدروس المسجلة</a>
+        <a class="nav-link" href="#resources" data-i18n="navResources">الموارد التعليمية</a>
         <a class="nav-link" href="#live" data-i18n="navLive">حصص مباشرة</a>
         <a class="nav-link" href="#contact" data-i18n="navContact">تواصل معنا</a>
       </nav>
@@ -70,7 +71,7 @@
           <button class="lang-btn active" type="button" data-language="en">EN</button>
         </div>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">🌙</button>
-        <div class="desktop-only" style="display:flex;gap:8px;align-items:center;">
+        <div class="desktop-only">
           <button class="btn btn-outline btn-sm" type="button" data-offline-action="login" data-i18n="login">Student Login</button>
           <button class="btn btn-primary btn-sm" type="button" data-offline-action="register" data-i18n="register">Register</button>
         </div>
@@ -82,6 +83,7 @@
       <a class="nav-link" href="#languages" data-i18n="navLanguages">اللغات</a>
       <a class="nav-link" href="#courses" data-i18n="navCourses">الدورات</a>
       <a class="nav-link" href="#recorded" data-i18n="navRecorded">الدروس المسجلة</a>
+      <a class="nav-link" href="#resources" data-i18n="navResources">الموارد التعليمية</a>
       <a class="nav-link" href="#live" data-i18n="navLive">حصص مباشرة</a>
       <a class="nav-link" href="#contact" data-i18n="navContact">تواصل معنا</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
@@ -293,7 +295,7 @@
     const text = {
       ar: {
         tagline: 'تعلّم اللغات. افتح آفاقاً جديدة.', navHome: 'الرئيسية', navLanguages: 'اللغات', navCourses: 'الدورات',
-        navRecorded: 'الدروس المسجلة', navLive: 'حصص مباشرة', navContact: 'تواصل معنا',
+        navRecorded: 'الدروس المسجلة', navResources: 'الموارد التعليمية', navLive: 'حصص مباشرة', navContact: 'تواصل معنا',
         login: 'دخول الطالب', register: 'تسجيل جديد',
         themeToDark: 'تفعيل الوضع الداكن', themeToLight: 'تفعيل الوضع الفاتح',
         heroTitleLead: 'جمعية صوفيا', heroTitleTail: 'الدعم المدرسي واللغات الأجنبية',
@@ -349,7 +351,7 @@
       },
       en: {
         tagline: 'Learn Languages. Open New Worlds.', navHome: 'Home', navLanguages: 'Languages', navCourses: 'Courses',
-        navRecorded: 'Recorded Lessons', navLive: 'Live Classes', navContact: 'Contact',
+        navRecorded: 'Recorded Lessons', navResources: 'Learning Resources', navLive: 'Live Classes', navContact: 'Contact',
         login: 'Student Login', register: 'Register',
         themeToDark: 'Enable dark mode', themeToLight: 'Enable light mode',
         heroTitleLead: 'Sofia Association', heroTitleTail: 'Academic Support & Foreign Languages',
@@ -407,7 +409,7 @@
       },
       fr: {
         tagline: 'Apprenez les langues. Ouvrez de nouveaux horizons.', navHome: 'Accueil', navLanguages: 'Langues',
-        navCourses: 'Cours', navRecorded: 'Leçons enregistrées', navLive: 'Cours en direct', navContact: 'Contact',
+        navCourses: 'Cours', navRecorded: 'Leçons enregistrées', navResources: 'Ressources pédagogiques', navLive: 'Cours en direct', navContact: 'Contact',
         login: 'Connexion Étudiant', register: 'Inscription',
         themeToDark: 'Activer le mode sombre', themeToLight: 'Activer le mode clair',
         heroTitleLead: 'Association Sofia', heroTitleTail: 'Soutien Scolaire & Langues Étrangères',

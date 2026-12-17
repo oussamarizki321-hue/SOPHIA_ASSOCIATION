@@ -112,6 +112,9 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(styles, /@media \(max-width: 768px\) \{[\s\S]*?\.course-grid \.card-footer \.btn \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
     assert.match(styles, /\.nav-links,\s*\.nav-actions \.desktop-only \{\s*display: none !important;/);
+    assert.match(styles, /\.navbar-inner \{\s*display: grid;/);
+    assert.match(styles, /@media \(min-width: 769px\) and \(max-width: 1499px\) \{[\s\S]*?\.nav-links \{ display: none; \}/);
+    assert.match(styles, /\.nav-links > \.nav-link \{[\s\S]*?min-width: max-content;/);
     assert.match(styles, /\.nav-links > \.nav-link \{[\s\S]*?border-radius: 9px;/);
     assert.match(styles, /\.nav-links > \.nav-link \+ \.nav-link::after/);
     assert.match(styles, /\.nav-links > \.nav-link\.active/);
