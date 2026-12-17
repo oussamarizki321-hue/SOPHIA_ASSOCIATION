@@ -327,6 +327,7 @@ textarea {
   grid-area: actions;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
   flex: 0 0 auto;
 }
@@ -397,6 +398,9 @@ textarea {
   display: flex;
 }
 
+.mobile-drawer-actions {
+  justify-content: flex-end;
+}
 
 /* Redesigned Modern Buttons */
 .btn {

@@ -110,6 +110,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const i18n = fs.readFileSync(path.resolve(__dirname, '../public/js/i18n.js'), 'utf8');
     assert.doesNotMatch(appJs, /if \(state\.route !== '\/'\) \{\s*navigate\('\/'\);\s*\}\s*window\.scrollTo/);
     assert.match(homeJs, /class="grid-2 course-grid"/);
+    assert.match(homeJs, /class="mobile-drawer-actions"/);
     assert.match(styles, /@media \(max-width: 768px\) \{[\s\S]*?\.course-grid \.card-footer \.btn \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
     assert.match(styles, /\.nav-links,\s*\.nav-actions \.desktop-only \{\s*display: none !important;/);
@@ -118,6 +119,8 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.match(styles, /@media \(min-width: 769px\) and \(max-width: 1024px\) \{[\s\S]*?\.nav-links \{ display: none; \}/);
     assert.match(styles, /\.nav-links > \.nav-link \{[\s\S]*?border-radius: 9px;/);
     assert.match(styles, /\.nav-links > \.nav-link \+ \.nav-link::after/);
+    assert.match(styles, /\.nav-actions \{[\s\S]*?justify-content: flex-end;/);
+    assert.match(styles, /\.mobile-drawer-actions \{\s*justify-content: flex-end;/);
     assert.match(styles, /\.nav-links > \.nav-link\.active/);
     assert.match(styles, /\.nav-links > \.nav-link::before \{[\s\S]*?opacity: 0;/);
     assert.match(styles, /\.nav-links > \.nav-link:hover::before,[\s\S]*?opacity: 1;/);

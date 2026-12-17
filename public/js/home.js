@@ -86,7 +86,7 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
         <a href="#resources" class="nav-link" data-scroll="resources">${escapeHtml(t('nav_resources'))}</a>
         <a href="#live" class="nav-link" data-scroll="live">${escapeHtml(t('nav_live'))}</a>
         <a href="#contact" class="nav-link" data-scroll="contact">${escapeHtml(t('nav_contact'))}</a>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+        <div class="mobile-drawer-actions" style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
           ${authButtons}
         </div>
       </div>
