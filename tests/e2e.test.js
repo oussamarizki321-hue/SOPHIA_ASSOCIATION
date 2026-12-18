@@ -50,6 +50,12 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(rootIndex.status, 200);
     assert.equal(await rootIndex.text(), html);
     assert.match(html, /class="whatsapp-float"[\s\S]*?href="https:\/\/wa\.me\/212725996050"/);
+    const stylesheet = await fetch(`${baseUrl}/css/styles.css`);
+    assert.equal(stylesheet.status, 200);
+    assert.match(await stylesheet.text(), /\.whatsapp-float\s*\{/);
+    const appModule = await fetch(`${baseUrl}/js/app.js`);
+    assert.equal(appModule.status, 200);
+    assert.match(await appModule.text(), /async function init\(\)/);
     const favicon = await fetch(`${baseUrl}/images/sophia-logo.jpg`);
     assert.equal(favicon.status, 200);
     assert.match(favicon.headers.get('content-type'), /image\/jpeg/);
@@ -85,7 +91,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
 
     const offlineIndex = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     assert.match(offlineIndex, /class="whatsapp-float"[\s\S]*?href="https:\/\/wa\.me\/212725996050"/);
-    assert.match(offlineIndex, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
+    assert.match(offlineIndex, /window\.sofiaAssetBase = '\.\/public\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
     assert.match(offlineIndex, /<div class="brand" id="offline-brand-trigger"/);
