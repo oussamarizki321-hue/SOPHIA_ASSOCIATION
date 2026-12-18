@@ -49,6 +49,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const rootIndex = await fetch(`${baseUrl}/index.html`);
     assert.equal(rootIndex.status, 200);
     assert.equal(await rootIndex.text(), html);
+    assert.match(html, /class="whatsapp-float"[\s\S]*?href="https:\/\/wa\.me\/212725996050"/);
     const favicon = await fetch(`${baseUrl}/images/sophia-logo.jpg`);
     assert.equal(favicon.status, 200);
     assert.match(favicon.headers.get('content-type'), /image\/jpeg/);
@@ -83,6 +84,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.deepEqual(Array.from(icoHeader), [0, 0, 1, 0, 3, 0]);
 
     const offlineIndex = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+    assert.match(offlineIndex, /class="whatsapp-float"[\s\S]*?href="https:\/\/wa\.me\/212725996050"/);
     assert.match(offlineIndex, /window\.location\.protocol === 'file:' \? '\.\/public\/' : '\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
@@ -108,6 +110,8 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const appJs = fs.readFileSync(path.resolve(__dirname, '../public/js/app.js'), 'utf8');
     const styles = fs.readFileSync(path.resolve(__dirname, '../public/css/styles.css'), 'utf8');
     const i18n = fs.readFileSync(path.resolve(__dirname, '../public/js/i18n.js'), 'utf8');
+    assert.match(styles, /\.whatsapp-float \{[\s\S]*?position: fixed;[\s\S]*?inset-inline-end: 24px;/);
+    assert.match(styles, /@media \(max-width: 600px\) \{[\s\S]*?\.whatsapp-float \{[\s\S]*?inset-inline-end: 16px;/);
     assert.doesNotMatch(appJs, /if \(state\.route !== '\/'\) \{\s*navigate\('\/'\);\s*\}\s*window\.scrollTo/);
     assert.match(homeJs, /class="grid-2 course-grid"/);
     assert.match(homeJs, /class="mobile-drawer-actions"/);
