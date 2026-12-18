@@ -7,7 +7,7 @@ import {
   closeModal,
   openBookingModal,
   openLessonPlayerModal,
-  renderPricingBadge,
+  openWhatsAppRequest,
 } from './components.js';
 
 export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' }) {
@@ -37,7 +37,6 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
                     <div class="card">
                       <div class="card-top">
                         <span class="badge badge-level">${escapeHtml(e.language_flag)} ${escapeHtml(pickField(e, 'language_name'))} • ${escapeHtml(translateLevel(e.level))}</span>
-                        ${renderPricingBadge(e)}
                       </div>
                       <h3 class="card-title">${escapeHtml(pickField(e, 'title'))}</h3>
                       <div>
@@ -89,13 +88,12 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
             <div class="card">
               <div class="card-top">
                 <span class="badge badge-level">${escapeHtml(c.language_flag)} ${escapeHtml(pickField(c, 'language_name'))} • ${escapeHtml(translateLevel(c.level))}</span>
-                ${renderPricingBadge(c)}
               </div>
               <h3 class="card-title">${escapeHtml(pickField(c, 'title'))}</h3>
               <p class="card-desc">${escapeHtml(pickField(c, 'description'))}</p>
               <div class="card-footer">
-                <button class="btn ${c.pricing_type === 'FREE' ? 'btn-primary' : 'btn-gold'} btn-sm" data-dash-enroll="${c.id}">
-                  ${c.pricing_type === 'FREE' ? escapeHtml(t('btn_enroll_free')) : `${escapeHtml(t('btn_unlock_paid'))} (${c.price_mad} ${escapeHtml(t('currency_mad'))})`}
+                <button class="btn btn-primary btn-sm" data-dash-enroll="${c.id}">
+                  ${escapeHtml(t('btn_enroll'))}
                 </button>
               </div>
             </div>
@@ -120,7 +118,6 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
               <th>${escapeHtml(t('th_class_course'))}</th>
               <th>${escapeHtml(t('th_type'))}</th>
               <th>${escapeHtml(t('th_datetime'))}</th>
-              <th>${escapeHtml(t('th_price'))}</th>
               <th>${escapeHtml(t('th_status'))}</th>
               <th>${escapeHtml(t('th_action'))}</th>
             </tr>
@@ -128,7 +125,7 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
           <tbody>
             ${
               bookings.length === 0
-                ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">${escapeHtml(t('stu_no_bookings'))}</td></tr>`
+                ? `<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">${escapeHtml(t('stu_no_bookings'))}</td></tr>`
                 : bookings
                     .map(
                       (b) => `
@@ -136,7 +133,6 @@ export async function renderStudentDashboard({ bootstrap, activeTab = 'courses' 
                     <td><strong>${escapeHtml(pickField(b, 'live_title') || pickField(b, 'course_title') || pickField(b, 'language_name') || t('booking_type_consult'))}</strong></td>
                     <td>${escapeHtml(translateBookingType(b.booking_type))}</td>
                     <td>${escapeHtml((b.live_scheduled_at || b.requested_datetime || '').replace('T', ' '))}</td>
-                    <td>${b.pricing_type === 'FREE' ? `<span class="badge badge-free">${escapeHtml(t('badge_free'))}</span>` : `${b.price_mad} ${escapeHtml(t('currency_mad'))}`}</td>
                     <td><span class="badge badge-status-${escapeHtml(b.status)}">${escapeHtml(translateStatus(b.status))}</span></td>
                     <td>
                       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -307,7 +303,7 @@ export function bindStudentEvents({ bootstrap, onTabChange, onRefresh, onNavigat
         onRefresh();
       } catch (err) {
         if (err.status === 402) {
-          openModal(t('paid_course_access'), `<div class="alert-warn">${escapeHtml(err.message)}</div>`);
+          openWhatsAppRequest();
         } else {
           showToast(err.message, 'error');
         }
@@ -325,7 +321,8 @@ export function bindStudentEvents({ bootstrap, onTabChange, onRefresh, onNavigat
           onRefresh();
         });
       } catch (err) {
-        showToast(err.message, 'error');
+        if (err.status === 402) openWhatsAppRequest();
+        else showToast(err.message, 'error');
       }
     };
   });
@@ -394,7 +391,8 @@ export function bindStudentEvents({ bootstrap, onTabChange, onRefresh, onNavigat
           onRefresh();
         };
       } catch (err) {
-        showToast(err.message, 'error');
+        if (err.status === 402) openWhatsAppRequest();
+        else showToast(err.message, 'error');
       }
     };
   });

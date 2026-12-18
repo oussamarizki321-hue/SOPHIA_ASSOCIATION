@@ -7,7 +7,7 @@ import {
   translateBookingType,
   translateLevel,
 } from './i18n.js';
-import { escapeHtml, showToast, openModal, closeModal, renderPricingBadge } from './components.js';
+import { escapeHtml, showToast, openModal, closeModal } from './components.js';
 
 export async function renderAdminDashboard({ activeTab = 'overview' }) {
   let content = '';
@@ -24,7 +24,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
         <div class="stat-card"><div class="stat-value">${stats.total_resources || 0}</div><div class="stat-label">${escapeHtml(t('adm_stat_resources'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_live_lessons}</div><div class="stat-label">${escapeHtml(t('adm_stat_live'))}</div></div>
         <div class="stat-card"><div class="stat-value">${stats.total_bookings}</div><div class="stat-label">${escapeHtml(t('adm_stat_bookings'))}</div></div>
-        <div class="stat-card"><div class="stat-value">${stats.confirmed_revenue_mad} ${escapeHtml(t('currency_mad'))}</div><div class="stat-label">${escapeHtml(t('adm_stat_revenue'))}</div></div>
       </div>
 
       <div class="grid-2">
@@ -160,7 +159,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
               <th>${escapeHtml(t('th_course'))}</th>
               <th>${escapeHtml(t('th_language'))}</th>
               <th>${escapeHtml(t('th_level'))}</th>
-              <th>${escapeHtml(t('th_pricing'))}</th>
               <th>${escapeHtml(t('th_status'))}</th>
               <th>${escapeHtml(t('th_actions'))}</th>
             </tr>
@@ -173,11 +171,9 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 <td><strong>${escapeHtml(pickField(c, 'title'))}</strong></td>
                 <td>${escapeHtml(c.language_flag)} ${escapeHtml(pickField(c, 'language_name'))}</td>
                 <td>${escapeHtml(translateLevel(c.level))}</td>
-                <td>${renderPricingBadge(c)}</td>
                 <td>${c.is_published ? `<span class="badge badge-status-approved">${escapeHtml(t('btn_published'))}</span>` : `<span class="badge badge-status-inactive">${escapeHtml(t('btn_hidden'))}</span>`}</td>
                 <td>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="btn btn-outline btn-sm" data-toggle-course-price="${c.id}">${c.pricing_type === 'FREE' ? escapeHtml(t('badge_paid')) : escapeHtml(t('badge_free'))}</button>
                     <button class="btn btn-outline btn-sm" data-edit-course="${c.id}">${escapeHtml(t('btn_edit'))}</button>
                     <button class="btn btn-danger btn-sm" data-del-course="${c.id}">${escapeHtml(t('btn_delete'))}</button>
                   </div>
@@ -204,7 +200,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
               <th>${escapeHtml(t('th_lesson'))}</th>
               <th>${escapeHtml(t('th_course'))}</th>
               <th>${escapeHtml(t('th_duration'))}</th>
-              <th>${escapeHtml(t('th_pricing'))}</th>
               <th>${escapeHtml(t('th_published'))}</th>
               <th>${escapeHtml(t('th_actions'))}</th>
             </tr>
@@ -217,7 +212,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 <td><strong>${escapeHtml(pickField(rl, 'title'))}</strong></td>
                 <td>${escapeHtml(pickField(rl, 'course_title'))}</td>
                 <td>${rl.duration_minutes} ${escapeHtml(t('minutes'))}</td>
-                <td>${renderPricingBadge(rl)}</td>
                 <td>${rl.is_published ? `<span class="badge badge-status-approved">${escapeHtml(t('btn_published'))}</span>` : `<span class="badge badge-status-inactive">${escapeHtml(t('btn_hidden'))}</span>`}</td>
                 <td>
                   <div style="display:flex;gap:6px;">
@@ -275,7 +269,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
               <th>${escapeHtml(t('th_language'))}</th>
               <th>${escapeHtml(t('th_datetime'))}</th>
               <th>${escapeHtml(t('th_seats'))}</th>
-              <th>${escapeHtml(t('th_pricing'))}</th>
               <th>${escapeHtml(t('th_status'))}</th>
               <th>${escapeHtml(t('th_actions'))}</th>
             </tr>
@@ -289,7 +282,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 <td>${escapeHtml(pickField(ll, 'language_name'))}</td>
                 <td>${escapeHtml(ll.scheduled_at.replace('T', ' '))} (${ll.duration_minutes}${escapeHtml(t('minutes'))})</td>
                 <td>${ll.booked_seats}/${ll.max_seats}</td>
-                <td>${renderPricingBadge(ll)}</td>
                 <td><span class="badge badge-level">${escapeHtml(translateStatus(ll.status))}</span></td>
                 <td>
                   <div style="display:flex;gap:6px;">
@@ -316,7 +308,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
               <th>${escapeHtml(t('th_student'))}</th>
               <th>${escapeHtml(t('th_item'))}</th>
               <th>${escapeHtml(t('th_datetime'))}</th>
-              <th>${escapeHtml(t('th_price'))}</th>
               <th>${escapeHtml(t('th_status'))}</th>
               <th>${escapeHtml(t('th_actions'))}</th>
             </tr>
@@ -329,7 +320,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 <td><strong>${escapeHtml(b.student_name)}</strong><br><small>${escapeHtml(b.student_email)}</small></td>
                 <td>${escapeHtml(pickField(b, 'live_title') || pickField(b, 'course_title') || pickField(b, 'language_name') || translateBookingType(b.booking_type))}</td>
                 <td>${escapeHtml((b.requested_datetime || '').replace('T', ' '))}</td>
-                <td>${b.pricing_type === 'FREE' ? escapeHtml(t('badge_free')) : `${b.price_mad} ${escapeHtml(t('currency_mad'))}`}</td>
                 <td><span class="badge badge-status-${b.status}">${escapeHtml(translateStatus(b.status))}</span></td>
                 <td>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -341,7 +331,7 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
               </tr>
             `
               )
-              .join('') || `<tr><td colspan="6">${escapeHtml(t('stu_no_bookings'))}</td></tr>`}
+              .join('') || `<tr><td colspan="5">${escapeHtml(t('stu_no_bookings'))}</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -386,26 +376,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
                 (c) => `<tr><td><strong>${escapeHtml(c.certificate_code)}</strong></td><td>${escapeHtml(c.student_name)}</td><td>${escapeHtml(pickField(c, 'course_title'))}</td><td>${escapeHtml(c.issued_at.slice(0, 10))}</td></tr>`
               )
               .join('') || '<tr><td colspan="4">—</td></tr>'}
-          </tbody>
-        </table>
-      </div>
-    `;
-  } else if (activeTab === 'payments') {
-    const { payments } = await api('/api/admin/payments');
-    content = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <h2 style="margin:0">💳 ${escapeHtml(t('adm_payments_title'))}</h2>
-        <button class="btn btn-primary btn-sm" id="admin-add-payment-btn">${escapeHtml(t('adm_add_payment'))}</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>${escapeHtml(t('th_student'))}</th><th>${escapeHtml(t('th_item'))}</th><th>${escapeHtml(t('th_amount'))}</th><th>${escapeHtml(t('th_provider'))}</th><th>${escapeHtml(t('th_ref'))}</th><th>${escapeHtml(t('th_status'))}</th></tr></thead>
-          <tbody>
-            ${payments
-              .map(
-                (p) => `<tr><td>${escapeHtml(p.student_name)}</td><td>${escapeHtml(translateBookingType(p.item_type))} #${p.item_id}</td><td><strong>${p.amount_mad} ${escapeHtml(t('currency_mad'))}</strong></td><td>${escapeHtml(p.provider)}</td><td>${escapeHtml(p.transaction_ref || '-')}</td><td><span class="badge badge-status-${p.status}">${escapeHtml(translateStatus(p.status))}</span></td></tr>`
-              )
-              .join('') || '<tr><td colspan="6">—</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -473,17 +443,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
           <div class="form-group"><label>${escapeHtml(t('field_footer_fr'))}</label><input name="footer_text_fr" class="form-control" value="${escapeHtml(settings.footer_text_fr || '')}" /></div>
           <div class="form-group"><label>${escapeHtml(t('field_footer_ar'))}</label><input name="footer_text_ar" class="form-control" value="${escapeHtml(settings.footer_text_ar || '')}" /></div>
         </div>
-        <div class="grid-2">
-          <div class="form-group"><label>${escapeHtml(t('field_payment_provider'))}</label><input name="payment_provider" class="form-control" value="${escapeHtml(settings.payment_provider || '')}" /></div>
-          <div class="form-group">
-            <label>${escapeHtml(t('field_payment_mode'))}</label>
-            <select name="payment_mode" class="form-control">
-              <option value="not_configured" ${settings.payment_mode !== 'configured' ? 'selected' : ''}>${escapeHtml(t('payment_not_configured'))}</option>
-              <option value="configured" ${settings.payment_mode === 'configured' ? 'selected' : ''}>${escapeHtml(t('payment_configured'))}</option>
-            </select>
-          </div>
-        </div>
-
         <button type="submit" class="btn btn-primary">💾 ${escapeHtml(t('adm_save_sync'))}</button>
       </form>
     `;
@@ -505,7 +464,6 @@ export async function renderAdminDashboard({ activeTab = 'overview' }) {
         <button class="dash-nav-btn ${activeTab === 'live' ? 'active' : ''}" data-admin-tab="live">🎥 ${escapeHtml(t('adm_tab_live'))}</button>
         <button class="dash-nav-btn ${activeTab === 'bookings' ? 'active' : ''}" data-admin-tab="bookings">📅 ${escapeHtml(t('adm_tab_bookings'))}</button>
         <button class="dash-nav-btn ${activeTab === 'tests' ? 'active' : ''}" data-admin-tab="tests">📝 ${escapeHtml(t('adm_tab_tests'))}</button>
-        <button class="dash-nav-btn ${activeTab === 'payments' ? 'active' : ''}" data-admin-tab="payments">💳 ${escapeHtml(t('adm_tab_payments'))}</button>
         <button class="dash-nav-btn ${activeTab === 'settings' ? 'active' : ''}" data-admin-tab="settings">⚙️ ${escapeHtml(t('adm_tab_settings'))}</button>
         <button class="dash-nav-btn" id="admin-view-site-btn">🌐 ${escapeHtml(t('adm_view_site'))}</button>
       </aside>
@@ -681,15 +639,6 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
           <div class="form-group"><label>${escapeHtml(t('field_description_fr'))}</label><textarea name="description_fr" class="form-control" rows="2">${escapeHtml(course?.description_fr || '')}</textarea></div>
           <div class="form-group"><label>${escapeHtml(t('field_description_ar'))}</label><textarea name="description_ar" class="form-control" rows="2">${escapeHtml(course?.description_ar || '')}</textarea></div>
         </div>
-        <div class="grid-2">
-          <div class="form-group"><label>${escapeHtml(t('th_pricing'))}</label>
-            <select name="pricing_type" class="form-control">
-              <option value="FREE" ${course?.pricing_type === 'FREE' ? 'selected' : ''}>${escapeHtml(t('badge_free'))}</option>
-              <option value="PAID" ${course?.pricing_type === 'PAID' ? 'selected' : ''}>${escapeHtml(t('badge_paid'))} (MAD)</option>
-            </select>
-          </div>
-          <div class="form-group"><label>${escapeHtml(t('th_price'))} (MAD)</label><input name="price_mad" type="number" min="0" class="form-control" value="${course?.price_mad ?? 0}" /></div>
-        </div>
         <div class="form-group">
           <label><input type="checkbox" name="is_published" ${course ? (course.is_published ? 'checked' : '') : 'checked'} /> ${escapeHtml(t('btn_published'))}</label>
         </div>
@@ -717,22 +666,6 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
       const { courses } = await api('/api/admin/courses');
       const c = courses.find((x) => x.id === Number(btn.getAttribute('data-edit-course')));
       if (c) openCourseForm(c);
-    };
-  });
-  document.querySelectorAll('[data-toggle-course-price]').forEach((btn) => {
-    btn.onclick = async () => {
-      const id = Number(btn.getAttribute('data-toggle-course-price'));
-      const { courses } = await api('/api/admin/courses');
-      const c = courses.find((x) => x.id === id);
-      if (!c) return;
-      const nextType = c.pricing_type === 'FREE' ? 'PAID' : 'FREE';
-      const nextPrice = nextType === 'PAID' ? (c.price_mad > 0 ? c.price_mad : 150) : 0;
-      await api(`/api/admin/courses/${id}`, {
-        method: 'PUT',
-        body: { pricing_type: nextType, price_mad: nextPrice },
-      });
-      showToast(t('toast_saved_synced'), 'success');
-      onRefresh();
     };
   });
   document.querySelectorAll('[data-del-course]').forEach((btn) => {
@@ -765,13 +698,6 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
         </div>
         <div class="grid-3">
           <div class="form-group"><label>${escapeHtml(t('th_duration'))}</label><input name="duration_minutes" type="number" min="1" class="form-control" value="${lesson?.duration_minutes ?? 15}" /></div>
-          <div class="form-group"><label>${escapeHtml(t('th_pricing'))}</label>
-            <select name="pricing_type" class="form-control">
-              <option value="FREE" ${lesson?.pricing_type === 'FREE' ? 'selected' : ''}>${escapeHtml(t('badge_free'))}</option>
-              <option value="PAID" ${lesson?.pricing_type === 'PAID' ? 'selected' : ''}>${escapeHtml(t('badge_paid'))} (MAD)</option>
-            </select>
-          </div>
-          <div class="form-group"><label>${escapeHtml(t('th_price'))} (MAD)</label><input name="price_mad" type="number" min="0" class="form-control" value="${lesson?.price_mad ?? 0}" /></div>
         </div>
         <div class="form-group">
           <label><input type="checkbox" name="is_published" ${lesson ? (lesson.is_published ? 'checked' : '') : 'checked'} /> ${escapeHtml(t('btn_published'))}</label>
@@ -988,13 +914,6 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
         </div>
         <div class="form-group"><label>${escapeHtml(t('meeting_link'))}</label><input name="meeting_url" class="form-control" value="${escapeHtml(live?.meeting_url || '')}" /></div>
         <div class="grid-3">
-          <div class="form-group"><label>${escapeHtml(t('th_pricing'))}</label>
-            <select name="pricing_type" class="form-control">
-              <option value="FREE" ${live?.pricing_type === 'FREE' ? 'selected' : ''}>${escapeHtml(t('badge_free'))}</option>
-              <option value="PAID" ${live?.pricing_type === 'PAID' ? 'selected' : ''}>${escapeHtml(t('badge_paid'))} (MAD)</option>
-            </select>
-          </div>
-          <div class="form-group"><label>${escapeHtml(t('th_price'))} (MAD)</label><input name="price_mad" type="number" min="0" class="form-control" value="${live?.price_mad ?? 0}" /></div>
           <div class="form-group"><label>${escapeHtml(t('th_status'))}</label>
             <select name="status" class="form-control">
               ${['scheduled', 'rescheduled', 'completed', 'cancelled'].map((st) => `<option value="${st}" ${live?.status === st ? 'selected' : ''}>${escapeHtml(translateStatus(st))}</option>`).join('')}
@@ -1101,43 +1020,6 @@ export function bindAdminEvents({ onTabChange, onRefresh, onNavigate }) {
     btn.onclick = async () => {
       await api(`/api/admin/tests/${Number(btn.getAttribute('data-del-test'))}`, { method: 'DELETE' });
       showToast(t('toast_saved_synced'), 'info');
-      onRefresh();
-    };
-  });
-
-  document.getElementById('admin-add-payment-btn')?.addEventListener('click', async () => {
-    const [{ students }, { courses }] = await Promise.all([
-      api('/api/admin/students'),
-      api('/api/admin/courses'),
-    ]);
-    openModal(
-      t('adm_add_payment'),
-      `<form id="adm-pay-form">
-        <div class="form-group"><label>${escapeHtml(t('th_student'))}</label>
-          <select name="student_id" class="form-control">
-            ${students.map((s) => `<option value="${s.id}">${escapeHtml(s.full_name)} (${escapeHtml(s.email)})</option>`).join('')}
-          </select>
-        </div>
-        <div class="form-group"><label>${escapeHtml(t('th_type'))}</label>
-          <select name="item_type" class="form-control">
-            <option value="course">${escapeHtml(t('type_course'))}</option>
-            <option value="recorded_lesson">${escapeHtml(t('type_recorded_lesson'))}</option>
-            <option value="live_lesson">${escapeHtml(t('type_live_lesson'))}</option>
-          </select>
-        </div>
-        <div class="form-group"><label>${escapeHtml(t('item_id'))}</label>
-          <input name="item_id" type="number" class="form-control" value="${courses[0]?.id || 1}" required />
-        </div>
-        <div class="form-group"><label>${escapeHtml(t('th_amount'))} (MAD)</label><input name="amount_mad" type="number" class="form-control" required /></div>
-        <div class="form-group"><label>${escapeHtml(t('th_ref'))}</label><input name="transaction_ref" class="form-control" /></div>
-        <button type="submit" class="btn btn-primary" style="width:100%">${escapeHtml(t('btn_save'))}</button>
-      </form>`
-    );
-    document.getElementById('adm-pay-form').onsubmit = async (e) => {
-      e.preventDefault();
-      await api('/api/admin/payments', { method: 'POST', body: Object.fromEntries(new FormData(e.target).entries()) });
-      closeModal();
-      showToast(t('toast_saved_synced'), 'success');
       onRefresh();
     };
   });

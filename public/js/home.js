@@ -3,8 +3,7 @@ import { t, pickField, getLang, translateResourceType, translateLevel } from './
 import {
   escapeHtml,
   showToast,
-  openModal,
-  renderPricingBadge,
+  openWhatsAppRequest,
   openAuthModal,
   openBookingModal,
   openLessonPlayerModal,
@@ -97,6 +96,7 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
 export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage, onRefresh }) {
   const { settings, languages, courses, recorded_lessons, live_lessons, resources = [], auth } = bootstrap;
   const customJson = settings.custom_translations_json || '{}';
+  const availableResources = resources.filter((resource) => resource.is_unlocked && resource.url);
 
   const filteredCourses = selectedLanguageId
     ? courses.filter((c) => Number(c.language_id) === Number(selectedLanguageId))
@@ -230,13 +230,12 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
               <article class="card">
                 <div class="card-top">
                   <span class="badge badge-level">${escapeHtml(c.language_flag)} ${escapeHtml(pickField(c, 'language_name'))} • ${escapeHtml(translateLevel(c.level))}</span>
-                  ${renderPricingBadge(c, customJson)}
                 </div>
                 <h3 class="card-title">${escapeHtml(pickField(c, 'title'))}</h3>
                 <p class="card-desc">${escapeHtml(pickField(c, 'description'))}</p>
                 <div class="card-footer">
-                  <button class="btn ${c.pricing_type === 'FREE' ? 'btn-primary' : 'btn-gold'} btn-sm" data-enroll-course="${c.id}">
-                    ${c.pricing_type === 'FREE' ? escapeHtml(t('btn_enroll_free', customJson)) : `${escapeHtml(t('btn_unlock_paid', customJson))} (${c.price_mad} ${escapeHtml(t('currency_mad', customJson))})`}
+                  <button class="btn btn-primary btn-sm" data-enroll-course="${c.id}">
+                    ${escapeHtml(t('btn_enroll', customJson))}
                   </button>
                   <button class="btn btn-outline btn-sm" data-book-course="${c.id}">📅 ${escapeHtml(t('btn_book_lesson', customJson))}</button>
                 </div>
@@ -263,13 +262,12 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
               <article class="card">
                 <div class="card-top">
                   <span class="badge badge-level">🎬 ${Number(rl.duration_minutes)} ${escapeHtml(t('minutes', customJson))}</span>
-                  ${renderPricingBadge(rl, customJson)}
                 </div>
                 <h3 class="card-title">${escapeHtml(pickField(rl, 'title'))}</h3>
                 <p style="font-size:0.82rem;color:var(--purple);font-weight:700;margin:0;">${escapeHtml(pickField(rl, 'course_title'))}</p>
                 <p class="card-desc">${escapeHtml(pickField(rl, 'description'))}</p>
                 <div class="card-footer">
-                  <button class="btn ${rl.pricing_type === 'FREE' ? 'btn-primary' : 'btn-outline'} btn-sm" data-watch-lesson="${rl.id}">
+                  <button class="btn btn-primary btn-sm" data-watch-lesson="${rl.id}">
                     ▶ ${escapeHtml(t('btn_watch_lesson', customJson))}
                   </button>
                 </div>
@@ -290,7 +288,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
             <p>${escapeHtml(t('resource_section_description', customJson))}</p>
           </div>
           <div class="grid-3">
-            ${resources
+            ${availableResources
               .map((resource) => `
                 <article class="card">
                   <div class="card-top">
@@ -300,9 +298,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
                   <p style="font-size:.82rem;color:var(--purple);font-weight:700;margin:0">${escapeHtml(pickField(resource, 'course_title'))}</p>
                   <p class="card-desc">${escapeHtml(pickField(resource, 'description'))}</p>
                   <div class="card-footer">
-                    ${resource.is_unlocked && resource.url
-                      ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener" ${resource.resource_type === 'file' && resource.is_downloadable ? 'download' : ''}>${escapeHtml(resource.resource_type === 'file' ? t('resource_download_open', customJson) : t('resource_open', customJson))}</a>`
-                      : `<span class="badge badge-paid">${escapeHtml(t('resource_locked', customJson))}</span>`}
+                    <a class="btn btn-primary btn-sm" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener" ${resource.resource_type === 'file' && resource.is_downloadable ? 'download' : ''}>${escapeHtml(resource.resource_type === 'file' ? t('resource_download_open', customJson) : t('resource_open', customJson))}</a>
                   </div>
                 </article>
               `)
@@ -326,7 +322,6 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
               <article class="card">
                 <div class="card-top">
                   <span class="badge badge-level">${escapeHtml(ll.language_flag)} ${escapeHtml(pickField(ll, 'language_name'))}</span>
-                  ${renderPricingBadge(ll, customJson)}
                 </div>
                 <h3 class="card-title">${escapeHtml(pickField(ll, 'title'))}</h3>
                 <p class="card-desc">${escapeHtml(pickField(ll, 'description'))}</p>
@@ -452,7 +447,7 @@ export function renderHomePage({ bootstrap, selectedLanguageId, onSelectLanguage
               <p class="card-desc">${escapeHtml(pickField(settings, 'about_text'))}</p>
               <div style="display:flex;flex-direction:column;gap:8px;font-size:0.92rem;">
                 <span>📍 ${escapeHtml(contactAddress)}</span>
-                <span>✉️ <a href="mailto:${escapeHtml(settings.contact_email || '')}">${escapeHtml(settings.contact_email || '')}</a></span>
+                <span>✉️ ${escapeHtml(settings.contact_email || '')}</span>
               </div>
               <div style="margin-top:8px;">
                 ${
@@ -551,13 +546,7 @@ export function bindHomeEvents({ bootstrap, onRefresh, onNavigate }) {
           onNavigate('/dashboard');
         } catch (err) {
           if (err.status === 402) {
-            openModal(
-              t('paid_course_access'),
-              `<div class="alert-warn">${escapeHtml(err.message)}</div>
-               <p style="margin-top:12px;color:var(--text-muted);font-size:0.9rem;">
-                 ${escapeHtml(t('payment_contact_hint'))}
-               </p>`
-            );
+            openWhatsAppRequest();
           } else {
             showToast(err.message, 'error');
           }
@@ -578,7 +567,7 @@ export function bindHomeEvents({ bootstrap, onRefresh, onNavigate }) {
           });
         } catch (err) {
           if (err.status === 402) {
-            openModal(t('paid_lesson_locked'), `<div class="alert-warn">${escapeHtml(err.message)}</div>`);
+            openWhatsAppRequest();
           } else {
             showToast(err.message, 'error');
           }

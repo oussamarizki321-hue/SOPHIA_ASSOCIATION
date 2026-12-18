@@ -50,6 +50,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(rootIndex.status, 200);
     assert.equal(await rootIndex.text(), html);
     assert.match(html, /class="whatsapp-float"[\s\S]*?href="https:\/\/wa\.me\/212725996050"/);
+    assert.match(html, /M20\.52 3\.48A11\.8 11\.8/);
     const stylesheet = await fetch(`${baseUrl}/css/styles.css`);
     assert.equal(stylesheet.status, 200);
     assert.match(await stylesheet.text(), /\.whatsapp-float\s*\{/);
@@ -91,6 +92,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
 
     const offlineIndex = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     assert.match(offlineIndex, /class="whatsapp-float"[\s\S]*?href="https:\/\/wa\.me\/212725996050"/);
+    assert.match(offlineIndex, /M20\.52 3\.48A11\.8 11\.8/);
     assert.match(offlineIndex, /window\.sofiaAssetBase = '\.\/public\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
@@ -114,8 +116,16 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     }
     const homeJs = fs.readFileSync(path.resolve(__dirname, '../public/js/home.js'), 'utf8');
     const appJs = fs.readFileSync(path.resolve(__dirname, '../public/js/app.js'), 'utf8');
+    const adminJs = fs.readFileSync(path.resolve(__dirname, '../public/js/admin.js'), 'utf8');
+    const studentJs = fs.readFileSync(path.resolve(__dirname, '../public/js/student.js'), 'utf8');
+    const componentsJs = fs.readFileSync(path.resolve(__dirname, '../public/js/components.js'), 'utf8');
     const styles = fs.readFileSync(path.resolve(__dirname, '../public/css/styles.css'), 'utf8');
     const i18n = fs.readFileSync(path.resolve(__dirname, '../public/js/i18n.js'), 'utf8');
+    assert.doesNotMatch(`${adminJs}\n${homeJs}\n${studentJs}`, /badge-(?:paid|free)|price_mad|pricing_type|adm_tab_payments|checkout|invoice/i);
+    assert.doesNotMatch(i18n, /payment|paiement|المدفوعات|الدفع/i);
+    assert.doesNotMatch(styles, /\.badge-(?:paid|free)\b/);
+    assert.match(componentsJs, /https:\/\/wa\.me\/212725996050/);
+    assert.match(componentsJs, /err\.status === 402/);
     assert.match(styles, /\.whatsapp-float \{[\s\S]*?position: fixed;[\s\S]*?inset-inline-end: 24px;/);
     assert.match(styles, /@media \(max-width: 600px\) \{[\s\S]*?\.whatsapp-float \{[\s\S]*?inset-inline-end: 16px;/);
     assert.doesNotMatch(appJs, /if \(state\.route !== '\/'\) \{\s*navigate\('\/'\);\s*\}\s*window\.scrollTo/);

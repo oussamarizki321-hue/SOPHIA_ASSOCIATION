@@ -48,11 +48,11 @@ export function openModal(title, bodyHtml, { large = false } = {}) {
   return root;
 }
 
-export function renderPricingBadge(item, customJson = '{}') {
-  if (item.pricing_type === 'FREE') {
-    return `<span class="badge badge-free">${escapeHtml(t('badge_free', customJson))}</span>`;
-  }
-  return `<span class="badge badge-paid">${escapeHtml(t('badge_paid', customJson))} – ${Number(item.price_mad)} ${escapeHtml(t('currency_mad', customJson))}</span>`;
+export function openWhatsAppRequest() {
+  openModal(
+    t('sec_contact_title'),
+    `<a class="btn btn-success" href="https://wa.me/212725996050" target="_blank" rel="noopener noreferrer">${escapeHtml(t('contact_whatsapp'))}</a>`
+  );
 }
 
 export function openAdminSecretModal(onSuccess) {
@@ -85,8 +85,13 @@ export function openAdminSecretModal(onSuccess) {
       showToast(t('toast_welcome_admin'), 'success');
       onSuccess();
     } catch (err) {
-      errEl.textContent = err.message;
-      errEl.style.display = 'block';
+      if (err.status === 402) {
+        closeModal();
+        openWhatsAppRequest();
+      } else {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+      }
     }
   };
 }
@@ -174,9 +179,7 @@ export function openBookingModal({ bootstrap, preselectedLiveId = null, preselec
     .map(
       (ll) =>
         `<option value="${ll.id}" ${Number(preselectedLiveId) === ll.id ? 'selected' : ''}>
-          ${escapeHtml(pickField(ll, 'title'))} (${escapeHtml(ll.scheduled_at.replace('T', ' '))}) — ${
-          ll.pricing_type === 'FREE' ? escapeHtml(t('badge_free')) : `${ll.price_mad} ${escapeHtml(t('currency_mad'))}`
-        }
+          ${escapeHtml(pickField(ll, 'title'))} (${escapeHtml(ll.scheduled_at.replace('T', ' '))})
         </option>`
     )
     .join('');
@@ -189,7 +192,7 @@ export function openBookingModal({ bootstrap, preselectedLiveId = null, preselec
     .map(
       (c) =>
         `<option value="${c.id}" ${Number(preselectedCourseId) === c.id ? 'selected' : ''}>
-          ${escapeHtml(pickField(c, 'title'))} (${c.pricing_type === 'FREE' ? escapeHtml(t('badge_free')) : `${c.price_mad} ${escapeHtml(t('currency_mad'))}`})
+          ${escapeHtml(pickField(c, 'title'))}
         </option>`
     )
     .join('');
