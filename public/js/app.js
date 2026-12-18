@@ -59,8 +59,25 @@ function handleLogoTrigger() {
   }, 3000);
 }
 
+function updateFloatingWhatsAppLabel() {
+  const button = document.querySelector('.whatsapp-float');
+  if (!button) return;
+  const label = t('whatsapp_label');
+  const visibleLabel = button.querySelector('[data-whatsapp-label]');
+  if (visibleLabel) visibleLabel.textContent = label;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+}
+
 function bindGlobalNavbarEvents() {
-  document.getElementById('sofia-brand-trigger')?.addEventListener('click', handleLogoTrigger);
+  const brandTrigger = document.getElementById('sofia-brand-trigger');
+  brandTrigger?.addEventListener('click', handleLogoTrigger);
+  brandTrigger?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleLogoTrigger();
+    }
+  });
 
   document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
     btn.onclick = () => {
@@ -77,6 +94,7 @@ function bindGlobalNavbarEvents() {
   document.querySelectorAll('[data-set-lang]').forEach((btn) => {
     btn.onclick = () => {
       setLang(btn.getAttribute('data-set-lang'));
+      updateFloatingWhatsAppLabel();
       render();
     };
   });
@@ -221,6 +239,7 @@ async function render() {
 
 async function init() {
   setLang(getLang());
+  updateFloatingWhatsAppLabel();
   window.addEventListener('popstate', () => {
     state.route = window.location.pathname || '/';
     render();

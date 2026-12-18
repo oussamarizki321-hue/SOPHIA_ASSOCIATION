@@ -43,7 +43,7 @@ export function renderNavbar({ bootstrap, route, onNavigate, onChangeLang, onLog
   return `
     <header class="navbar">
       <div class="container navbar-inner">
-        <div class="brand" id="sofia-brand-trigger" title="${escapeHtml(siteName)}">
+        <div class="brand" id="sofia-brand-trigger" role="button" tabindex="0" aria-label="${escapeHtml(siteName)}" title="${escapeHtml(siteName)}">
           <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(siteName)}" class="brand-logo" />
           <div class="brand-text">
             <span class="brand-name">${escapeHtml(siteName)}</span>

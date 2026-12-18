@@ -21,6 +21,33 @@ function extractCookie(res) {
 }
 
 describe('SOFIA LANGUAGES E2E Suite', () => {
+  it('resolves supported lesson video links and rejects unsafe or malformed URLs', async () => {
+    const { resolveVideoSource } = await import('../public/js/video-url.mjs');
+    assert.deepEqual(resolveVideoSource('https://youtu.be/abcdefghijk'), {
+      kind: 'iframe',
+      src: 'https://www.youtube-nocookie.com/embed/abcdefghijk',
+      originalUrl: 'https://youtu.be/abcdefghijk',
+    });
+    assert.equal(
+      resolveVideoSource('https://www.youtube.com/watch?v=abcdefghijk').src,
+      'https://www.youtube-nocookie.com/embed/abcdefghijk'
+    );
+    assert.equal(
+      resolveVideoSource('https://player.vimeo.com/video/123456?h=private').src,
+      'https://player.vimeo.com/video/123456?h=private'
+    );
+    assert.equal(resolveVideoSource('https://cdn.example.com/lesson.mp4?token=abc').kind, 'video');
+    assert.equal(resolveVideoSource('https://cdn.example.com/live/index.m3u8?token=abc').kind, 'hls');
+    assert.deepEqual(resolveVideoSource('/uploads/videos/lesson.mp4', 'https://sofia.example/dashboard'), {
+      kind: 'video',
+      src: 'https://sofia.example/uploads/videos/lesson.mp4',
+      originalUrl: 'https://sofia.example/uploads/videos/lesson.mp4',
+    });
+    assert.equal(resolveVideoSource('javascript:alert(1)'), null);
+    assert.equal(resolveVideoSource('https://youtube.com/watch?v=invalid'), null);
+    assert.equal(resolveVideoSource('not a URL'), null);
+  });
+
   before(async () => {
     await new Promise((resolve) => {
       server = app.listen(0, () => {
@@ -50,6 +77,7 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.equal(rootIndex.status, 200);
     assert.equal(await rootIndex.text(), html);
     assert.match(html, /class="whatsapp-float"[\s\S]*?href="https:\/\/wa\.me\/212725996050"/);
+    assert.match(html, /data-whatsapp-label>واتساب<\/span>/);
     assert.match(html, /M20\.52 3\.48A11\.8 11\.8/);
     const stylesheet = await fetch(`${baseUrl}/css/styles.css`);
     assert.equal(stylesheet.status, 200);
@@ -57,6 +85,9 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const appModule = await fetch(`${baseUrl}/js/app.js`);
     assert.equal(appModule.status, 200);
     assert.match(await appModule.text(), /async function init\(\)/);
+    const videoModule = await fetch(`${baseUrl}/js/video-url.mjs`);
+    assert.equal(videoModule.status, 200);
+    assert.match(videoModule.headers.get('content-type'), /javascript/);
     const favicon = await fetch(`${baseUrl}/images/sophia-logo.jpg`);
     assert.equal(favicon.status, 200);
     assert.match(favicon.headers.get('content-type'), /image\/jpeg/);
@@ -93,6 +124,8 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const offlineIndex = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     assert.match(offlineIndex, /class="whatsapp-float"[\s\S]*?href="https:\/\/wa\.me\/212725996050"/);
     assert.match(offlineIndex, /M20\.52 3\.48A11\.8 11\.8/);
+    assert.match(offlineIndex, /whatsappLabel: 'واتساب'/);
+    assert.match(offlineIndex, /whatsappLabel: 'WhatsApp'/);
     assert.match(offlineIndex, /window\.sofiaAssetBase = '\.\/public\/'/);
     assert.match(offlineIndex, /language === 'ar' \? 'hero-banner-ar\.jpg' : 'hero-banner\.jpg'/);
     assert.match(offlineIndex, /let currentLanguage = \['ar', 'en', 'fr'\]\.includes\(savedLanguage\) \? savedLanguage : 'ar'/);
@@ -121,6 +154,18 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     const componentsJs = fs.readFileSync(path.resolve(__dirname, '../public/js/components.js'), 'utf8');
     const styles = fs.readFileSync(path.resolve(__dirname, '../public/css/styles.css'), 'utf8');
     const i18n = fs.readFileSync(path.resolve(__dirname, '../public/js/i18n.js'), 'utf8');
+    const videoUrlJs = fs.readFileSync(path.resolve(__dirname, '../public/js/video-url.mjs'), 'utf8');
+    const appHtml = fs.readFileSync(path.resolve(__dirname, '../public/index.html'), 'utf8');
+    assert.match(i18n, /whatsapp_label: 'WhatsApp'/);
+    assert.match(i18n, /whatsapp_label: 'واتساب'/);
+    assert.match(appJs, /updateFloatingWhatsAppLabel\(\);[\s\S]*render\(\);/);
+    assert.match(appHtml, /data-whatsapp-label/);
+    assert.match(componentsJs, /data-video-retry/);
+    assert.match(componentsJs, /data-video-refresh/);
+    assert.match(componentsJs, /video_load_error/);
+    assert.match(componentsJs, /video_hls_unsupported/);
+    assert.match(componentsJs, /markCompleteButton\.disabled = false/);
+    assert.match(videoUrlJs, /youtube-nocookie\.com\/embed/);
     assert.doesNotMatch(`${adminJs}\n${homeJs}\n${studentJs}`, /badge-(?:paid|free)|price_mad|pricing_type|adm_tab_payments|checkout|invoice/i);
     assert.doesNotMatch(i18n, /payment|paiement|المدفوعات|الدفع/i);
     assert.doesNotMatch(styles, /\.badge-(?:paid|free)\b/);
@@ -131,6 +176,8 @@ describe('SOFIA LANGUAGES E2E Suite', () => {
     assert.doesNotMatch(appJs, /if \(state\.route !== '\/'\) \{\s*navigate\('\/'\);\s*\}\s*window\.scrollTo/);
     assert.match(homeJs, /class="grid-2 course-grid"/);
     assert.match(homeJs, /class="mobile-drawer-actions"/);
+    assert.match(homeJs, /id="sofia-brand-trigger" role="button" tabindex="0"/);
+    assert.match(appJs, /brandTrigger\?\.addEventListener\('keydown'/);
     assert.match(styles, /@media \(max-width: 768px\) \{[\s\S]*?\.course-grid \.card-footer \.btn \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
     assert.doesNotMatch(homeJs, /class="desktop-only"\s+style=/);
     assert.match(styles, /\.nav-links,\s*\.nav-actions \.desktop-only \{\s*display: none !important;/);

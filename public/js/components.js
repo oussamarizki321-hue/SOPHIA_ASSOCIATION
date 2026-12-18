@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { t, pickField, getLang } from './i18n.js';
+import { resolveVideoSource } from './video-url.mjs';
 
 export function escapeHtml(str) {
   return String(str ?? '')
@@ -272,26 +273,35 @@ export function openBookingModal({ bootstrap, preselectedLiveId = null, preselec
 }
 
 export function openLessonPlayerModal(lesson, onMarkComplete) {
-  const url = lesson.video_url || '';
-  let mediaHtml = '';
-  if (url) {
-    if (url.includes('youtube.com/embed') || url.includes('player.vimeo.com')) {
-      mediaHtml = `<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;">
-        <iframe src="${escapeHtml(url)}" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
-      </div>`;
-    } else if (url.includes('youtube.com/watch?v=')) {
-      const vid = new URL(url).searchParams.get('v');
-      mediaHtml = `<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;">
-        <iframe src="https://www.youtube.com/embed/${escapeHtml(vid)}" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
-      </div>`;
-    } else {
-      mediaHtml = `<video controls style="width:100%;border-radius:12px;background:#000;" src="${escapeHtml(url)}"></video>`;
-    }
-  } else {
-    mediaHtml = `<div class="alert-info">
-      ${escapeHtml(t('lesson_guide_msg'))}
-    </div>`;
-  }
+  const source = resolveVideoSource(lesson.video_url);
+  const hasVideoUrl = Boolean(lesson.video_url);
+  const mediaHtml = source
+    ? `
+      <div class="lesson-video-player">
+        <div class="lesson-video-frame">
+          ${
+            source.kind === 'iframe'
+              ? `<iframe data-lesson-video src="${escapeHtml(source.src)}" title="${escapeHtml(pickField(lesson, 'title'))}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+              : `<video data-lesson-video controls playsinline preload="metadata"><source src="${escapeHtml(source.src)}" ${source.kind === 'hls' ? 'type="application/vnd.apple.mpegurl"' : ''} /></video>`
+          }
+        </div>
+        <p class="lesson-video-status" data-video-status role="status" aria-live="polite">${escapeHtml(t('video_loading'))}</p>
+        <div class="lesson-video-actions">
+          <button type="button" class="btn btn-outline btn-sm" data-video-retry>${escapeHtml(t('video_retry'))}</button>
+          <a class="btn btn-outline btn-sm" href="${escapeHtml(source.originalUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('video_open_original'))}</a>
+        </div>
+      </div>
+    `
+    : `
+      <div class="alert-info" role="${hasVideoUrl ? 'alert' : 'status'}">
+        <p>${escapeHtml(hasVideoUrl ? t('video_invalid_url') : t('lesson_guide_msg'))}</p>
+        ${
+          hasVideoUrl
+            ? `<button type="button" class="btn btn-outline btn-sm" data-video-refresh>${escapeHtml(t('video_retry'))}</button>`
+            : ''
+        }
+      </div>
+    `;
 
   openModal(
     pickField(lesson, 'title'),
@@ -306,8 +316,81 @@ export function openLessonPlayerModal(lesson, onMarkComplete) {
     { large: true }
   );
 
-  document.getElementById('mark-lesson-complete-btn').onclick = async () => {
-    await onMarkComplete(lesson.id);
-    closeModal();
+  if (source) {
+    const media = document.querySelector('[data-lesson-video]');
+    const status = document.querySelector('[data-video-status]');
+    const retryButton = document.querySelector('[data-video-retry]');
+    let iframeTimeout;
+    let retryCount = 0;
+    const showVideoStatus = (message) => {
+      status.textContent = message;
+      status.hidden = !message;
+    };
+
+    if (source.kind === 'iframe') {
+      const startIframe = () => {
+        clearTimeout(iframeTimeout);
+        showVideoStatus(t('video_loading'));
+        const url = new URL(source.src);
+        if (retryCount) url.searchParams.set('retry', String(retryCount));
+        media.src = url.href;
+        iframeTimeout = setTimeout(() => showVideoStatus(t('video_load_error')), 15000);
+      };
+      media.addEventListener('load', () => {
+        clearTimeout(iframeTimeout);
+        showVideoStatus('');
+      });
+      media.addEventListener('error', () => {
+        clearTimeout(iframeTimeout);
+        showVideoStatus(t('video_load_error'));
+      });
+      retryButton.onclick = () => {
+        retryCount += 1;
+        startIframe();
+      };
+      startIframe();
+    } else {
+      const isHls = source.kind === 'hls';
+      const canPlayHls = media.canPlayType('application/vnd.apple.mpegurl') !== '';
+      const startVideo = () => {
+        showVideoStatus(t('video_loading'));
+        media.load();
+      };
+      media.addEventListener('loadedmetadata', () => showVideoStatus(''));
+      media.addEventListener('canplay', () => showVideoStatus(''));
+      media.addEventListener('error', () => {
+        showVideoStatus(isHls && !canPlayHls ? t('video_hls_unsupported') : t('video_load_error'));
+      });
+      retryButton.onclick = startVideo;
+      if (isHls && !canPlayHls) {
+        showVideoStatus(t('video_hls_unsupported'));
+      } else {
+        startVideo();
+      }
+    }
+  } else if (hasVideoUrl) {
+    document.querySelector('[data-video-refresh]').onclick = async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        const result = await api(`/api/student/lessons/${Number(lesson.id)}/access`);
+        openLessonPlayerModal(result.lesson, onMarkComplete);
+      } catch (error) {
+        showToast(error.message, 'error');
+        button.disabled = false;
+      }
+    };
+  }
+
+  const markCompleteButton = document.getElementById('mark-lesson-complete-btn');
+  markCompleteButton.onclick = async () => {
+    markCompleteButton.disabled = true;
+    try {
+      await onMarkComplete(lesson.id);
+      closeModal();
+    } catch (error) {
+      showToast(error.message, 'error');
+      markCompleteButton.disabled = false;
+    }
   };
 }
